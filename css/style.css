@@ -1,0 +1,1798 @@
+/* ============================================================
+   TRUC VALENCIÀ - FULL D'ESTILS RESPONSIVE I PER A MÒBIL
+   ============================================================ */
+
+:root {
+  --table-bg: #113f28;
+  --table-felt: #185235;
+  --table-border: #52391b;
+  --gold-accent: #f5c518;
+  --gold-dark: #b8860b;
+  --gold-glow: rgba(245, 197, 24, 0.4);
+  --card-bg: #fcfbf7;
+  --card-shadow: rgba(0, 0, 0, 0.45);
+  --btn-green: #27ae60;
+  --btn-green-hover: #2ecc71;
+  --btn-red: #c0392b;
+  --btn-red-hover: #e74c3c;
+  --btn-gold: #d4af37;
+  --btn-gold-hover: #f1c40f;
+  --text-light: #f8f9fa;
+  --text-dark: #212529;
+  --wood-bg: #2d1e12;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: #0b1e14;
+  color: var(--text-light);
+  touch-action: manipulation;
+}
+
+#app-container {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 650px;
+  margin: 0 auto;
+  position: relative;
+  background: radial-gradient(circle at 50% 45%, var(--table-felt) 0%, var(--table-bg) 70%, #0a2618 100%);
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+  border-left: 1px solid var(--table-border);
+  border-right: 1px solid var(--table-border);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ============================================================
+   1. HEADER I MARCADOR TRADICIONAL
+   ============================================================ */
+.game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: rgba(10, 25, 17, 0.9);
+  backdrop-filter: blur(8px);
+  border-bottom: 2px solid var(--gold-dark);
+  z-index: 100;
+}
+
+.brand-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.5px;
+  color: var(--gold-accent);
+}
+
+.brand-title .badge-tag {
+  font-size: 0.6rem;
+  background: var(--gold-dark);
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+/* Marcador Tradicional (A males / A bones) */
+.scoreboard {
+  display: flex;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(245, 197, 24, 0.35);
+  border-radius: 18px;
+  padding: 4px 10px;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.scoreboard:active {
+  transform: scale(0.96);
+}
+
+.score-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.team-label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  color: #bbb;
+  font-weight: 700;
+}
+
+.team-score {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #fff;
+  line-height: 1;
+}
+
+.team-score.leader {
+  color: var(--gold-accent);
+  text-shadow: 0 0 8px var(--gold-glow);
+}
+
+.score-traditional-hint {
+  font-size: 0.62rem;
+  color: #f1c40f;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.score-divider {
+  font-size: 0.75rem;
+  color: var(--gold-dark);
+  font-weight: bold;
+}
+
+.header-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.icon-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
+  background: rgba(245, 197, 24, 0.3);
+}
+
+.icon-btn.active-tab {
+  background: var(--gold-dark);
+  border-color: var(--gold-accent);
+}
+
+/* ============================================================
+   2. TAPET DE JOC (1v1 i 2v2)
+   ============================================================ */
+.table-play-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8px 10px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Zona Superior (Oponent en 1v1 o Company en 2v2) */
+.top-players-row {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  min-height: 75px;
+}
+
+.middle-players-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  position: absolute;
+  top: 45%;
+  transform: translateY(-50%);
+  padding: 0 4px;
+  pointer-events: none;
+  z-index: 25;
+}
+
+.side-player-box {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  padding: 4px 6px;
+  max-width: 90px;
+}
+
+.side-player-box .mini-cards-stack {
+  display: flex;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.mini-card-back {
+  width: 18px;
+  height: 26px;
+  border-radius: 3px;
+  background: #1b263b;
+  border: 1px solid #dcd7ca;
+}
+
+.player-info-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.65);
+  padding: 3px 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  margin-bottom: 4px;
+}
+
+.player-avatar {
+  font-size: 1rem;
+}
+
+.player-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #eee;
+}
+
+.mano-badge {
+  background: #e67e22;
+  color: #fff;
+  font-size: 0.55rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 8px;
+  letter-spacing: 0.5px;
+}
+
+.mano-badge.hidden {
+  display: none;
+}
+
+.opponent-cards-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Zona Central: Tapet i Bases */
+.felt-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin: 6px 0;
+}
+
+.felt-logo-watermark {
+  position: absolute;
+  font-size: 3rem;
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.04);
+  letter-spacing: 6px;
+  pointer-events: none;
+  text-transform: uppercase;
+}
+
+.played-tricks-container {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+  max-width: 380px;
+  gap: 6px;
+  z-index: 10;
+}
+
+.trick-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  padding: 5px 3px;
+  min-width: 86px;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.trick-column.active-trick {
+  border-color: var(--gold-accent);
+  background: rgba(245, 197, 24, 0.08);
+  box-shadow: 0 0 10px rgba(245, 197, 24, 0.2);
+}
+
+.trick-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #ccc;
+  margin-bottom: 2px;
+}
+
+.trick-slot {
+  width: 64px;
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 2px 0;
+  border-radius: 6px;
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+  position: relative;
+}
+
+.trick-slot.filled {
+  border: none;
+}
+
+.trick-result-badge {
+  font-size: 0.6rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-top: 3px;
+  text-transform: uppercase;
+}
+
+.trick-result-badge.win-team1 {
+  background: #27ae60;
+  color: #fff;
+}
+
+.trick-result-badge.win-team2 {
+  background: #c0392b;
+  color: #fff;
+}
+
+.trick-result-badge.tie {
+  background: #f39c12;
+  color: #111;
+}
+
+/* ============================================================
+   TAULA 2v2 EN QUADRAT (4 Jugadors, enfront dos a dos)
+   ============================================================ */
+.table-2v2-square {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 440px;
+  flex: 1;
+  position: relative;
+  margin: 0 auto;
+  gap: 2px;
+  z-index: 10;
+}
+
+/* Fila Superior: Pepet (Company) */
+.square-row-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+}
+
+/* Fila Central: Vicent - Centre - Batiste */
+.square-row-middle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 0 2px;
+  gap: 4px;
+}
+
+.square-side-cell {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.side-cell-left {
+  justify-content: flex-start;
+}
+
+.side-cell-right {
+  justify-content: flex-end;
+}
+
+/* Caixa de cada jugador */
+.square-player-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  padding: 3px 6px;
+  min-width: 72px;
+  position: relative;
+}
+
+.square-player-box .mini-cards-stack {
+  display: flex;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+/* Centre de la taula (Bases i avisos) */
+.square-center-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-width: 85px;
+}
+
+/* Fila Inferior: Carta del jugador (Tu) */
+.square-row-bottom {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: 2px;
+}
+
+/* Barra de les 3 bases en 2v2 */
+.tricks-status-strip-2v2 {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-bottom: 2px;
+}
+
+.trick-pill-2v2 {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  padding: 1px 6px;
+  font-size: 0.65rem;
+  transition: all 0.25s ease;
+}
+
+.trick-pill-2v2.active-pill {
+  border-color: var(--gold-accent);
+  background: rgba(245, 197, 24, 0.15);
+  box-shadow: 0 0 8px rgba(245, 197, 24, 0.3);
+}
+
+.trick-pill-2v2 .pill-title {
+  color: #ccc;
+  font-weight: 700;
+}
+
+.trick-pill-2v2 .pill-badge {
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 6px;
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.1);
+  color: #eee;
+}
+
+.trick-pill-2v2 .pill-badge.win-team1 {
+  background: #27ae60;
+  color: #fff;
+}
+
+.trick-pill-2v2 .pill-badge.win-team2 {
+  background: #c0392b;
+  color: #fff;
+}
+
+.trick-pill-2v2 .pill-badge.tie {
+  background: #f39c12;
+  color: #111;
+}
+
+/* Slots de cartes a la taula quadrada */
+.trick-slot.square-slot {
+  min-width: 50px;
+  height: 72px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  position: relative;
+  padding: 0 2px;
+}
+
+.trick-slot.square-slot.filled {
+  border: none;
+  background: transparent;
+}
+
+/* Cartes apartadetes (jugades prèviament a la mà) */
+.card-wrapper-cluster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.card-item-container {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s ease;
+}
+
+.card-item-container.apartadita {
+  transform: scale(0.76);
+  opacity: 0.82;
+  filter: brightness(0.88);
+  margin-right: -24px;
+  z-index: 1;
+}
+
+.card-item-container.apartadita-1 {
+  transform: scale(0.70);
+  opacity: 0.74;
+  filter: brightness(0.82);
+  margin-right: -26px;
+  z-index: 1;
+}
+
+.card-item-container.apartadita-2 {
+  transform: scale(0.76);
+  opacity: 0.84;
+  filter: brightness(0.90);
+  margin-right: -20px;
+  z-index: 2;
+}
+
+.card-item-container.active-card {
+  transform: scale(1);
+  opacity: 1;
+  z-index: 6;
+  filter: none;
+}
+
+/* Indicador discret de quina mà era (1a mà, 2a mà) */
+.card-trick-badge {
+  position: absolute;
+  top: -7px;
+  left: 2px;
+  background: rgba(14, 44, 28, 0.95);
+  border: 1px solid var(--gold-accent);
+  color: var(--gold-accent);
+  font-size: 0.50rem;
+  font-weight: 800;
+  padding: 0 4px;
+  border-radius: 4px;
+  z-index: 12;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  line-height: 1.2;
+}
+
+/* Taula quadrada: orientació vertical per a les cartes de la parella rival (esquerra i dreta) */
+.square-side-cell .square-player-box .mini-cards-stack {
+  flex-direction: column;
+  gap: 2px;
+}
+
+.square-side-cell .trick-slot.square-slot {
+  min-width: 52px;
+  min-height: 78px;
+  padding: 4px 0;
+}
+
+.square-side-cell .card-wrapper-cluster {
+  flex-direction: column;
+}
+
+.square-side-cell .card-item-container.apartadita {
+  margin-right: 0;
+  margin-bottom: -28px;
+}
+
+.square-side-cell .card-item-container.apartadita-1 {
+  margin-right: 0;
+  margin-bottom: -30px;
+}
+
+.square-side-cell .card-item-container.apartadita-2 {
+  margin-right: 0;
+  margin-bottom: -26px;
+}
+
+/* Cuadraet Xuleta / Recordatori de punts (Dalt a la dreta) */
+.score-reminder-box {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: rgba(10, 28, 18, 0.94);
+  border: 1.5px solid var(--gold-accent);
+  border-radius: 8px;
+  padding: 4px 8px;
+  min-width: 90px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+
+.score-reminder-box .reminder-header {
+  font-size: 0.58rem;
+  font-weight: 800;
+  color: var(--gold-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-align: center;
+  border-bottom: 1px solid rgba(245, 197, 24, 0.25);
+  padding-bottom: 2px;
+  margin-bottom: 2px;
+}
+
+.score-reminder-box .reminder-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.score-reminder-box .team1-row .reminder-team {
+  color: #2ecc71;
+}
+
+.score-reminder-box .team1-row .reminder-pts {
+  color: #fff;
+  font-weight: 900;
+  font-size: 0.8rem;
+}
+
+.score-reminder-box .team2-row .reminder-team {
+  color: #e74c3c;
+}
+
+.score-reminder-box .team2-row .reminder-pts {
+  color: #fff;
+  font-weight: 900;
+  font-size: 0.8rem;
+}
+
+.score-reminder-box .reminder-status {
+  font-size: 0.55rem;
+  color: #bbb;
+  text-align: center;
+  margin-top: 1px;
+}
+
+/* Slot guanyador amb resplendor daurat */
+.trick-slot.square-slot.winner-card-slot,
+.card-item-container.winner-card-item {
+  box-shadow: 0 0 16px #f5c518, 0 0 28px rgba(245, 197, 24, 0.7);
+  border: 2px solid #f5c518 !important;
+  transform: scale(1.12);
+  z-index: 20;
+}
+
+.arena-center-announcer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 85px;
+  padding: 2px 4px;
+  text-align: center;
+}
+
+.arena-trick-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--gold-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.winner-glow-text {
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 8px;
+  margin-top: 2px;
+  animation: pulse-glow-winner 0.9s infinite alternate;
+}
+
+.winner-glow-text.win-team1 {
+  background: #27ae60;
+  color: white;
+}
+
+.winner-glow-text.win-team2 {
+  background: #c0392b;
+  color: white;
+}
+
+.winner-glow-text.tie {
+  background: #f39c12;
+  color: #111;
+}
+
+/* Avís d'empat (La major damunt) */
+.tie-alert-text {
+  font-size: 0.64rem;
+  font-weight: 800;
+  color: #000;
+  background: #f39c12;
+  padding: 2px 6px;
+  border-radius: 8px;
+  margin-top: 2px;
+  animation: pulse-tie 0.8s infinite alternate;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 0 8px rgba(243, 156, 18, 0.6);
+}
+
+.toast-tie-banner {
+  position: absolute;
+  top: 38px;
+  background: #f39c12;
+  color: #000;
+  font-weight: 800;
+  font-size: 0.72rem;
+  padding: 3px 10px;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+  z-index: 30;
+  animation: pulse-tie 0.8s infinite alternate;
+  text-transform: uppercase;
+}
+
+@keyframes pulse-tie {
+  from { transform: scale(1); filter: brightness(1); }
+  to { transform: scale(1.06); filter: brightness(1.2); }
+}
+
+@keyframes pulse-glow-winner {
+  from { transform: scale(1); filter: brightness(1); }
+  to { transform: scale(1.05); filter: brightness(1.25); }
+}
+
+/* Indicador d'Aposta Activa */
+.bet-status-pill {
+  position: absolute;
+  top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.8);
+  border: 1px solid var(--gold-accent);
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--gold-accent);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  z-index: 20;
+}
+
+/* Bafarades de diàleg */
+.speech-bubble {
+  position: absolute;
+  background: #ffffff;
+  color: #111;
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 0.82rem;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  z-index: 80;
+  max-width: 190px;
+  text-align: center;
+  animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  pointer-events: none;
+}
+
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  border-width: 7px;
+  border-style: solid;
+}
+
+.speech-bubble.bubble-p1 {
+  bottom: 145px;
+  border-bottom-right-radius: 2px;
+}
+.speech-bubble.bubble-p1::after {
+  bottom: -14px;
+  right: 18px;
+  border-color: #ffffff transparent transparent transparent;
+}
+
+.speech-bubble.bubble-p2 {
+  top: 75px;
+  border-top-left-radius: 2px;
+}
+.speech-bubble.bubble-p2::after {
+  top: -14px;
+  left: 18px;
+  border-color: transparent transparent #ffffff transparent;
+}
+
+.speech-bubble.bubble-p3 {
+  top: 40%;
+  left: 95px;
+}
+
+.speech-bubble.bubble-p4 {
+  top: 40%;
+  right: 95px;
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.6) translateY(8px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+/* Zona del Jugador (Baix) */
+.player-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 30;
+}
+
+.player-cards-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.player-envit-hint {
+  font-size: 0.72rem;
+  background: rgba(0, 0, 0, 0.65);
+  color: #ddd;
+  padding: 2px 10px;
+  border-radius: 10px;
+  margin-bottom: 2px;
+}
+
+.player-envit-hint strong {
+  color: var(--gold-accent);
+}
+
+/* ============================================================
+   3. CARTES
+   ============================================================ */
+.card {
+  width: 68px;
+  height: 98px;
+  border-radius: 7px;
+  background: var(--card-bg);
+  box-shadow: 0 4px 10px var(--card-shadow);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid #dcd7ca;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: default;
+}
+
+.card.playable {
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5), 0 0 8px rgba(245, 197, 24, 0.6);
+  border: 1.5px solid var(--gold-accent);
+}
+
+.card.playable:active,
+.card.playable:hover {
+  transform: translateY(-8px) scale(1.04);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.6), 0 0 14px var(--gold-accent);
+}
+
+.card-back {
+  background: #1b263b;
+  border: 1.5px solid #e0e1dd;
+}
+
+.card-back-pattern {
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    45deg,
+    #1b263b,
+    #1b263b 6px,
+    #0d1b2a 6px,
+    #0d1b2a 12px
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-back-emblem {
+  font-size: 0.6rem;
+  font-weight: 900;
+  color: var(--gold-accent);
+  letter-spacing: 2px;
+  border: 1.5px solid var(--gold-accent);
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.card-corner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  position: absolute;
+  padding: 2px 3px;
+}
+
+.corner-top {
+  top: 2px;
+  left: 2px;
+}
+
+.corner-bottom {
+  bottom: 2px;
+  right: 2px;
+  transform: rotate(180deg);
+}
+
+.card-corner-number {
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: #222;
+}
+
+.card-center-symbols {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+}
+
+.card-center-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 16px 12px;
+  height: 100%;
+}
+
+.grid-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-ribbon {
+  position: absolute;
+  top: 12px;
+  right: -24px;
+  transform: rotate(45deg);
+  background: var(--gold-dark);
+  color: #fff;
+  font-size: 0.42rem;
+  font-weight: 900;
+  padding: 2px 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  letter-spacing: 0.5px;
+}
+
+.card-power-pill {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(30, 30, 30, 0.85);
+  color: var(--gold-accent);
+  font-size: 0.52rem;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 5px;
+  border: 0.5px solid var(--gold-dark);
+}
+
+.suit-oros .card-corner-number { color: #8a6d0b; }
+.suit-copas .card-corner-number { color: #962d22; }
+.suit-espadas .card-corner-number { color: #1c2833; }
+.suit-bastos .card-corner-number { color: #196f3d; }
+
+/* ============================================================
+   4. MARCADOR TRADICIONAL DE GRANETS DE CAFÉ (4 en 4)
+   ============================================================ */
+.coffee-scoreboard-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.coffee-board {
+  background: #2a180d;
+  border: 3px solid #7d441e;
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.8);
+}
+
+.coffee-board-header {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 2px solid #573117;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+}
+
+.coffee-col-title {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--gold-accent);
+  text-transform: uppercase;
+  flex: 1;
+  text-align: center;
+}
+
+.coffee-board-grid {
+  display: flex;
+  gap: 12px;
+}
+
+.coffee-team-column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.coffee-phase-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.coffee-phase-title {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.phase-males .coffee-phase-title {
+  background: rgba(192, 57, 43, 0.35);
+  color: #e74c3c;
+  border: 1px solid #c0392b;
+}
+
+.phase-bones .coffee-phase-title {
+  background: rgba(39, 174, 96, 0.35);
+  color: #2ecc71;
+  border: 1px solid #27ae60;
+}
+
+.coffee-groups-row {
+  display: flex;
+  justify-content: space-around;
+  gap: 4px;
+}
+
+/* Caixa de 4 granets de café */
+.coffee-box-4 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 3px;
+  background: rgba(0, 0, 0, 0.4);
+  padding: 4px;
+  border-radius: 6px;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  width: 42px;
+  height: 42px;
+}
+
+.coffee-bean-icon {
+  width: 15px;
+  height: 15px;
+  opacity: 0.2;
+  transition: all 0.2s ease;
+}
+
+.coffee-bean-icon.filled {
+  opacity: 1;
+  filter: drop-shadow(0 0 4px #f5c518);
+  transform: scale(1.08);
+}
+
+/* ============================================================
+   5. BARRA D'ACCIONS (ENVIDE, TORNE, LA FALTA, TRUC)
+   ============================================================ */
+.actions-dock {
+  background: rgba(10, 22, 15, 0.95);
+  border-top: 2px solid var(--gold-dark);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 100;
+}
+
+.actions-row {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  width: 100%;
+}
+
+.game-btn {
+  flex: 1;
+  padding: 9px 4px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: all 0.15s ease;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+}
+
+.game-btn:active {
+  transform: scale(0.95);
+}
+
+.game-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none;
+  filter: grayscale(80%);
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #f5c518 0%, #d4af37 100%);
+  color: #111;
+  border: 1px solid #f1c40f;
+}
+
+.btn-gold {
+  background: linear-gradient(180deg, #ffd700 0%, #b8860b 100%);
+  color: #111;
+  border: 1px solid #f5c518;
+  box-shadow: 0 0 8px rgba(245, 197, 24, 0.4);
+}
+
+.btn-secondary {
+  background: linear-gradient(180deg, #27ae60 0%, #1e8449 100%);
+  color: #fff;
+  border: 1px solid #2ecc71;
+}
+
+.btn-danger {
+  background: linear-gradient(180deg, #c0392b 0%, #962d22 100%);
+  color: #fff;
+  border: 1px solid #e74c3c;
+}
+
+.btn-dark {
+  background: rgba(255, 255, 255, 0.1);
+  color: #eee;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.response-dock {
+  background: rgba(20, 10, 10, 0.94);
+  border: 2px solid var(--gold-accent);
+  border-radius: 10px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: pulseGlow 1.5s infinite alternate;
+}
+
+@keyframes pulseGlow {
+  0% { box-shadow: 0 0 8px rgba(245, 197, 24, 0.3); }
+  100% { box-shadow: 0 0 18px rgba(245, 197, 24, 0.7); }
+}
+
+.response-title {
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--gold-accent);
+}
+
+/* ============================================================
+   6. MODALS
+   ============================================================ */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(5px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.modal-overlay.active {
+  display: flex;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-content {
+  background: #15251c;
+  border: 2px solid var(--gold-dark);
+  border-radius: 14px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
+  animation: modalScale 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes modalScale {
+  0% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: rgba(0, 0, 0, 0.4);
+  border-bottom: 1px solid var(--gold-dark);
+}
+
+.modal-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--gold-accent);
+}
+
+.modal-body {
+  padding: 14px 16px;
+  overflow-y: auto;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #ddd;
+}
+
+.modal-body h4 {
+  color: var(--gold-accent);
+  margin: 10px 0 5px 0;
+  font-size: 0.9rem;
+}
+
+.modal-body p {
+  margin-bottom: 6px;
+}
+
+.hierarchy-list {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  padding: 8px;
+  list-style-type: none;
+  margin-bottom: 10px;
+}
+
+.hierarchy-list li {
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  justify-content: space-between;
+}
+
+.hierarchy-list li:last-child {
+  border-bottom: none;
+}
+
+.modal-footer {
+  padding: 10px 16px;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Modal Selector de Modalitat 1v1 o 2v2 */
+.mode-selection-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.mode-card-btn {
+  background: rgba(0, 0, 0, 0.45);
+  border: 2px solid var(--gold-dark);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+  color: #fff;
+}
+
+.mode-card-btn:active,
+.mode-card-btn:hover {
+  background: rgba(245, 197, 24, 0.12);
+  border-color: var(--gold-accent);
+  transform: translateY(-2px);
+}
+
+.mode-card-icon {
+  font-size: 2.2rem;
+}
+
+.mode-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mode-card-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--gold-accent);
+}
+
+.mode-card-desc {
+  font-size: 0.78rem;
+  color: #bbb;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.game-over-banner {
+  text-align: center;
+  padding: 16px 0;
+}
+
+.game-over-title {
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--gold-accent);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.game-over-subtitle {
+  font-size: 1rem;
+  color: #eee;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 360px) {
+  .card {
+    width: 58px;
+    height: 84px;
+  }
+  .trick-slot {
+    width: 54px;
+    height: 78px;
+  }
+  .trick-column {
+    min-width: 74px;
+  }
+  .brand-title {
+    font-size: 0.95rem;
+  }
+}
+
+/* ============================================================
+   ESTILS MULTIJUGADOR LOCAL (SALA, CODI QR I CADIRES)
+   ============================================================ */
+
+.mode-card-btn.highlight-mp {
+  border-color: #2ecc71 !important;
+  box-shadow: 0 0 12px rgba(46, 204, 113, 0.25);
+}
+
+.lobby-modal-content {
+  max-width: 440px !important;
+  width: 95%;
+  background: #0d2316 !important;
+  border: 2px solid var(--gold-accent) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+}
+
+.lobby-mode-switch-row {
+  display: flex;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.45);
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid rgba(245, 197, 24, 0.25);
+  margin-bottom: 2px;
+}
+
+.mode-pill-toggle {
+  flex: 1;
+  padding: 8px 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: #bbb;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mode-pill-toggle.active {
+  background: var(--gold-accent);
+  color: #0d2316;
+  box-shadow: 0 2px 8px rgba(245, 197, 24, 0.4);
+}
+
+.lobby-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px;
+  max-height: 78vh;
+  overflow-y: auto;
+}
+
+.lobby-qr-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(20, 61, 38, 0.55);
+  border: 1px solid rgba(245, 197, 24, 0.35);
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.qr-box-wrapper {
+  background: #ffffff;
+  padding: 6px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  flex-shrink: 0;
+}
+
+.lobby-qrcode-canvas {
+  width: 130px;
+  height: 130px;
+}
+
+.qr-instructions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.qr-heading {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--gold-accent);
+}
+
+.qr-sub {
+  font-size: 0.72rem;
+  color: #dcd7ca;
+  line-height: 1.3;
+}
+
+.lobby-url-pill {
+  font-size: 0.68rem;
+  font-family: monospace;
+  background: rgba(0, 0, 0, 0.75);
+  border: 1px solid rgba(46, 204, 113, 0.5);
+  border-radius: 4px;
+  padding: 3px 6px;
+  word-break: break-all;
+  color: #2ecc71;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.lobby-seats-section {
+  margin-top: 4px;
+}
+
+.seats-heading {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #e0d8b0;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-align: center;
+}
+
+.lobby-seats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.lobby-seat-card {
+  background: rgba(10, 28, 18, 0.88);
+  border: 1.5px solid #2a4736;
+  border-radius: 8px;
+  padding: 8px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.lobby-seat-card.my-seat {
+  border-color: var(--gold-accent);
+  box-shadow: 0 0 10px rgba(245, 197, 24, 0.35);
+}
+
+.lobby-seat-card.human-seat {
+  border-color: #2ecc71;
+}
+
+.lobby-seat-card.bot-seat {
+  border-color: #3498db;
+}
+
+.lobby-seat-card.empty-seat {
+  border-color: #666;
+  border-style: dashed;
+}
+
+.seat-badge-idx {
+  font-size: 0.62rem;
+  color: #aaa;
+  font-weight: 700;
+}
+
+.seat-avatar {
+  font-size: 1.6rem;
+  line-height: 1.1;
+  margin: 2px 0;
+}
+
+.seat-name {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.seat-status-pill {
+  font-size: 0.64rem;
+  font-weight: 700;
+  border-radius: 12px;
+  padding: 2px 8px;
+  margin-top: 2px;
+}
+
+.seat-status-pill.is-connected {
+  background: rgba(46, 204, 113, 0.2);
+  color: #2ecc71;
+  border: 1px solid #2ecc71;
+}
+
+.seat-status-pill.is-bot {
+  background: rgba(52, 152, 219, 0.2);
+  color: #3498db;
+  border: 1px solid #3498db;
+}
+
+.seat-status-pill.is-empty {
+  background: rgba(150, 150, 150, 0.15);
+  color: #aaa;
+  border: 1px solid #666;
+}
+
+.seat-actions {
+  margin-top: 4px;
+  width: 100%;
+}
+
+.btn-toggle-bot {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  border: none;
+  width: 100%;
+  transition: transform 0.1s;
+}
+
+.btn-toggle-bot:active {
+  transform: scale(0.96);
+}
+
+.btn-toggle-bot.add-bot {
+  background: #3498db;
+  color: #fff;
+}
+
+.btn-toggle-bot.remove-bot {
+  background: rgba(231, 76, 60, 0.25);
+  color: #e74c3c;
+  border: 1px solid #e74c3c;
+}
+
+.lobby-status-msg {
+  font-size: 0.75rem;
+  text-align: center;
+  min-height: 18px;
+  margin-top: 4px;
+  font-weight: 700;
+}
+
+.lobby-status-msg.status-info { color: #2ecc71; }
+.lobby-status-msg.status-warn { color: #f1c40f; }
+.lobby-status-msg.status-error { color: #e74c3c; }
+
+.lobby-footer {
+  padding: 10px 14px 14px;
+}
+
+.lobby-footer .btn-large {
+  width: 100%;
+  padding: 12px;
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+/* Selector de Cadira al connectar-se per QR */
+.join-seats-selection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.join-seat-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(20, 20, 20, 0.85);
+  border: 1.5px solid #444;
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.join-seat-choice:hover {
+  border-color: #888;
+  background: rgba(30, 30, 30, 0.9);
+}
+
+.join-seat-choice.selected {
+  border-color: var(--gold-accent);
+  background: rgba(245, 197, 24, 0.14);
+  box-shadow: 0 0 10px rgba(245, 197, 24, 0.25);
+}
+
+.choice-avatar {
+  font-size: 1.8rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.choice-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-grow: 1;
+}
+
+.choice-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.choice-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.choice-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  border-radius: 4px;
+  padding: 2px 6px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #eee;
+}
+
+.join-seat-choice.selected .choice-badge {
+  background: rgba(245, 197, 24, 0.25);
+  color: var(--gold-accent);
+}
+
+.choice-sub {
+  font-size: 0.72rem;
+  color: #aaa;
+}

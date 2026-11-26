@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Truc Valencià</title>
+  
+  <!-- Configuració PWA i Mòbil -->
+  <meta name="theme-color" content="#0e2c1c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+  
+  <link rel="stylesheet" href="css/style.css?v=15">
+  
+  <!-- Neteja automàtica de memòria cau antiga -->
+  <script>
+    if ('caches' in window) {
+      caches.keys().then(keys => {
+        keys.forEach(key => {
+          if (key !== 'truc-valencia-v15') {
+            console.log('Purgant memòria cau antiga:', key);
+            caches.delete(key);
+          }
+        });
+      });
+    }
+  </script>
+</head>
+<body>
+  <div id="app-container">
+    
+    <!-- BARRA SUPERIOR / HEADER -->
+    <header class="game-header">
+      <div class="brand-title">
+        <span>🃏 TRUC</span>
+        <span class="badge-tag" id="mode-badge-tag">1v1</span>
+      </div>
+
+      <!-- Marcador Tradicional (Tu vs Rivals amb l'estat a males / a bones) -->
+      <div class="scoreboard" id="btn-open-coffee" title="Prem per veure els Granets de Café">
+        <div class="score-team">
+          <span class="team-label" id="label-team1">Tu</span>
+          <span class="team-score" id="score-p1">0</span>
+          <span class="score-traditional-hint" id="hint-team1">0 a males</span>
+        </div>
+        <div class="score-divider">☕</div>
+        <div class="score-team">
+          <span class="team-label" id="label-team2">Rival</span>
+          <span class="team-score" id="score-p2">0</span>
+          <span class="score-traditional-hint" id="hint-team2">0 a males</span>
+        </div>
+      </div>
+
+      <!-- Botons d'Acció Superior -->
+      <div class="header-actions">
+        <button id="btn-coffee-toggle" class="icon-btn" title="Tauler de Granets de Café" aria-label="Café">☕</button>
+        <button id="btn-rules" class="icon-btn" title="Com es juga" aria-label="Regles">📖</button>
+        <button id="btn-settings" class="icon-btn" title="Configuració" aria-label="Ajustos">⚙️</button>
+      </div>
+    </header>
+
+    <!-- TAPET DE JOC -->
+    <main class="table-play-area">
+
+      <!-- XULETA / RECORDATORI DE PEDRETES DE L'ÚLTIMA MÀ (Dalt a la dreta) -->
+      <div id="score-reminder-widget" class="score-reminder-box">
+        <div class="reminder-header">🪨 Última mà</div>
+        <div class="reminder-row team1-row">
+          <span class="reminder-team" id="rem-team1-label">Nosaltres</span>
+          <span class="reminder-pts" id="rem-team1-pts">-</span>
+        </div>
+        <div class="reminder-row team2-row">
+          <span class="reminder-team" id="rem-team2-label">Ells</span>
+          <span class="reminder-pts" id="rem-team2-pts">-</span>
+        </div>
+        <div class="reminder-status" id="rem-status">1a mà en joc</div>
+      </div>
+
+      <!-- JUGADOR SUPERIOR (Rival en 1v1) -->
+      <section class="top-players-row" id="top-players-row-1v1">
+        <div class="opponent-area" id="top-player-box">
+          <div class="player-info-pill">
+            <span class="player-avatar" id="avatar-top">👴</span>
+            <span class="player-name" id="name-top">Tio Vicent</span>
+            <span id="badge-mano-top" class="mano-badge hidden">MÀ</span>
+          </div>
+
+          <div class="opponent-cards-row" id="opponent-cards-container">
+            <!-- Cartes de dalt -->
+          </div>
+
+          <div id="bubble-top" class="speech-bubble bubble-p2" style="display: none;"></div>
+        </div>
+      </section>
+
+      <!-- ZONA CENTRAL DEL TAPET (Bases) -->
+      <section class="felt-center">
+        <div class="felt-logo-watermark">TRUC</div>
+
+        <!-- Indicador de l'aposta actual -->
+        <div id="bet-status-pill" class="bet-status-pill" style="display: none;">
+          <span id="bet-icon">⚡</span>
+          <span id="bet-text">TRUC (2 pts)</span>
+        </div>
+
+        <!-- Avís 1v1 d'Empardada / La major damunt -->
+        <div id="toast-tie-1v1" class="toast-tie-banner" style="display: none;">¡Empardada! Tira la mà: ¡La major damunt!</div>
+
+        <!-- Contenidor de les 3 Mans (1v1) -->
+        <div class="played-tricks-container" id="container-tricks-1v1">
+          
+          <!-- 1a Mà -->
+          <div class="trick-column" id="trick-col-0">
+            <span class="trick-label">1a Mà</span>
+            <div class="trick-slot" id="slot-top-0"></div>
+            <div class="trick-slot" id="slot-p1-0"></div>
+            <span class="trick-result-badge" id="badge-trick-0" style="display: none;">-</span>
+          </div>
+
+          <!-- 2a Mà -->
+          <div class="trick-column" id="trick-col-1">
+            <span class="trick-label">2a Mà</span>
+            <div class="trick-slot" id="slot-top-1"></div>
+            <div class="trick-slot" id="slot-p1-1"></div>
+            <span class="trick-result-badge" id="badge-trick-1" style="display: none;">-</span>
+          </div>
+
+          <!-- 3a Mà -->
+          <div class="trick-column" id="trick-col-2">
+            <span class="trick-label">3a Mà</span>
+            <div class="trick-slot" id="slot-top-2"></div>
+            <div class="trick-slot" id="slot-p1-2"></div>
+            <span class="trick-result-badge" id="badge-trick-2" style="display: none;">-</span>
+          </div>
+
+        </div>
+
+        <!-- TAULA 2v2 EN QUADRAT (4 jugadors asseguts enfront dos a dos) -->
+        <div class="table-2v2-square" id="table-2v2-square" style="display: none;">
+
+          <!-- DALT: Pepet (Company, enfront teu) i la seua carta tirada davant d'ell -->
+          <div class="square-row square-row-top">
+            <div class="square-player-box player-box-top" id="box-square-top">
+              <div class="player-info-pill" style="padding: 2px 8px;">
+                <span class="player-avatar">🧑‍🌾</span>
+                <span class="player-name">Pepet (Company)</span>
+                <span id="badge-mano-sq-top" class="mano-badge hidden">MÀ</span>
+              </div>
+              <div class="mini-cards-stack" id="cards-sq-top"></div>
+              <div id="bubble-sq-top" class="speech-bubble bubble-p2" style="display: none;"></div>
+            </div>
+            <div class="square-card-slot slot-pos-top">
+              <div class="trick-slot square-slot" id="slot-2v2-top"></div>
+            </div>
+          </div>
+
+          <!-- FILA MITJANA: Vicent (esquerra), Centre taula amb bases/avisos, Batiste (dreta) -->
+          <div class="square-row square-row-middle">
+            
+            <!-- ESQUERRA: Vicent i la seua carta davant d'ell -->
+            <div class="square-side-cell side-cell-left">
+              <div class="square-player-box player-box-left" id="box-square-left">
+                <div class="player-info-pill" style="padding: 2px 6px;">
+                  <span>👴</span>
+                  <span class="player-name">Vicent</span>
+                  <span id="badge-mano-sq-left" class="mano-badge hidden">MÀ</span>
+                </div>
+                <div class="mini-cards-stack" id="cards-sq-left"></div>
+                <div id="bubble-sq-left" class="speech-bubble bubble-p3" style="display: none;"></div>
+              </div>
+              <div class="square-card-slot slot-pos-left">
+                <div class="trick-slot square-slot" id="slot-2v2-left"></div>
+              </div>
+            </div>
+
+            <!-- CENTRE DE LA TAULA -->
+            <div class="square-center-cell" id="square-center-cell">
+              <div class="tricks-status-strip-2v2">
+                <div class="trick-pill-2v2 active-pill" id="pill-trick-0">
+                  <span class="pill-title">1a</span>
+                  <span class="pill-badge" id="pill-badge-0">En joc</span>
+                </div>
+                <div class="trick-pill-2v2" id="pill-trick-1">
+                  <span class="pill-title">2a</span>
+                  <span class="pill-badge" id="pill-badge-1">-</span>
+                </div>
+                <div class="trick-pill-2v2" id="pill-trick-2">
+                  <span class="pill-title">3a</span>
+                  <span class="pill-badge" id="pill-badge-2">-</span>
+                </div>
+              </div>
+
+              <div class="arena-center-announcer" id="arena-center-announcer">
+                <div class="arena-trick-title" id="arena-trick-title">1a Mà</div>
+                <div class="winner-glow-text" id="arena-trick-winner" style="display: none;"></div>
+                <div class="tie-alert-text" id="arena-tie-alert" style="display: none;">¡La major damunt!</div>
+              </div>
+            </div>
+
+            <!-- DRETA: Batiste i la seua carta davant d'ell -->
+            <div class="square-side-cell side-cell-right">
+              <div class="square-card-slot slot-pos-right">
+                <div class="trick-slot square-slot" id="slot-2v2-right"></div>
+              </div>
+              <div class="square-player-box player-box-right" id="box-square-right">
+                <div class="player-info-pill" style="padding: 2px 6px;">
+                  <span>🧔</span>
+                  <span class="player-name">Batiste</span>
+                  <span id="badge-mano-sq-right" class="mano-badge hidden">MÀ</span>
+                </div>
+                <div class="mini-cards-stack" id="cards-sq-right"></div>
+                <div id="bubble-sq-right" class="speech-bubble bubble-p4" style="display: none;"></div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- BAIX: La teua carta tirada just davant teu -->
+          <div class="square-row square-row-bottom">
+            <div class="square-card-slot slot-pos-bottom">
+              <div class="trick-slot square-slot" id="slot-2v2-bottom"></div>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+      </section>
+
+      <!-- ZONA DEL JUGADOR (Tu) -->
+      <section class="player-area">
+        <div id="bubble-player" class="speech-bubble bubble-p1" style="display: none;"></div>
+
+        <div class="player-envit-hint" id="player-envit-hint">
+          Punts d'Envit: <strong id="val-envit-hint">0</strong>
+        </div>
+
+        <div class="player-info-pill">
+          <span class="player-avatar">🤠</span>
+          <span class="player-name">Tu</span>
+          <span id="badge-mano-p1" class="mano-badge hidden">MÀ</span>
+        </div>
+
+        <!-- Cartes del Jugador a la mà -->
+        <div class="player-cards-row" id="player-cards-container">
+          <!-- Es generen dinàmicament -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- BARRA INFERIOR D'ACCIONS -->
+    <footer class="actions-dock">
+
+      <!-- PANELL DE RESPOSTA QUAN EL RIVAL CANTA (TRUC / ENVIDE) -->
+      <div id="response-dock" class="response-dock" style="display: none;">
+        <div class="response-title" id="response-dock-title">Han cantat TRUC!</div>
+        <div class="actions-row">
+          <button id="btn-accept" class="game-btn btn-secondary">✓ Vull</button>
+          <button id="btn-raise" class="game-btn btn-primary">▲ Retruc</button>
+          <button id="btn-decline" class="game-btn btn-danger">✕ No en vull</button>
+        </div>
+        <!-- Opcions tradicionals si truquen de primeres a la 1a basa -->
+        <div class="actions-row" id="row-envit-before-truc" style="display: none; margin-top: 4px;">
+          <button id="btn-envit-before-truc" class="game-btn btn-gold" style="font-size: 0.72rem;">🪙 Abans Envide</button>
+          <button id="btn-vull-and-envit" class="game-btn btn-secondary" style="font-size: 0.72rem;">✓ Vull i Envide</button>
+        </div>
+      </div>
+
+      <!-- PANELL D'ACCIONS HABITUALS DE TORN -->
+      <div id="standard-actions-dock" class="actions-row">
+        <button id="btn-call-truc" class="game-btn btn-primary">⚡ Truc</button>
+        <button id="btn-call-envit" class="game-btn btn-secondary">🪙 Envide</button>
+        <button id="btn-fes-ne-una" class="game-btn btn-gold" style="display: none;">🗣️ Fes-ne una</button>
+        <button id="btn-fold" class="game-btn btn-dark" title="Anar-se'n al barall">🏳️ Barall</button>
+      </div>
+
+    </footer>
+
+    <!-- ============================================================
+         MODAL 0: TRIAR MODALITAT (1 vs 1 o 2 vs 2)
+         ============================================================ -->
+    <div id="modal-welcome-mode" class="modal-overlay active">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title">🃏 Benvingut al Truc Valencià</div>
+        </div>
+        <div class="modal-body">
+          <p style="text-align: center; color: #f1c40f; font-weight: 700; margin-bottom: 12px;">
+            Tria com vols jugar la partida:
+          </p>
+
+          <div class="mode-selection-cards">
+            <!-- 1 vs 1 -->
+            <button class="mode-card-btn" id="btn-choose-1v1">
+              <div class="mode-card-icon">🤠⚔️👴</div>
+              <div class="mode-card-info">
+                <span class="mode-card-title">1 contra 1 (Mano a mà)</span>
+                <span class="mode-card-desc">Tu contra el Tio Vicent. Ideal per a partides ràpides.</span>
+              </div>
+            </button>
+
+            <!-- 2 vs 2 -->
+            <button class="mode-card-btn" id="btn-choose-2v2">
+              <div class="mode-card-icon">🧑‍🌾🤠⚔️👴🧔</div>
+              <div class="mode-card-info">
+                <span class="mode-card-title">2 contra 2 (Per Parelles)</span>
+                <span class="mode-card-desc">El Truc tradicional: Tu i Pepet contra Tio Vicent i Batiste.</span>
+              </div>
+            </button>
+
+            <!-- Multijugador Local (Zona Wi-Fi / Hotspot) -->
+            <button class="mode-card-btn highlight-mp" id="btn-choose-multiplayer">
+              <div class="mode-card-icon">📱📶🌐</div>
+              <div class="mode-card-info">
+                <span class="mode-card-title" style="color: #2ecc71;">🌐 Multijugador Local (Hotspot)</span>
+                <span class="mode-card-desc">Crea una sala amb el teu mòbil. Els amics escanegen el QR i pots omplir amb Bots!</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL 1: TAULER DE GRANETS DE CAFÉ (4 en 4)
+         ============================================================ -->
+    <div id="modal-coffee" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title">☕ Marcador de Granets de Café</div>
+          <button class="icon-btn close-modal">&times;</button>
+        </div>
+        <div class="modal-body coffee-scoreboard-modal">
+          <p style="font-size: 0.8rem; color: #bbb; text-align: center;">
+            Els punts s'agrupen de 4 en 4: els 12 primers <strong>a males</strong> i els 12 següents <strong>a bones</strong> fins a 24.
+          </p>
+
+          <div class="coffee-board">
+            <div class="coffee-board-header">
+              <div class="coffee-col-title" id="coffee-title-t1">Nosaltres: 0</div>
+              <div class="coffee-col-title" id="coffee-title-t2">Ells: 0</div>
+            </div>
+
+            <div class="coffee-board-grid">
+              
+              <!-- Columna Nosaltres -->
+              <div class="coffee-team-column" id="coffee-col-team1">
+                <!-- A Males -->
+                <div class="coffee-phase-block phase-males">
+                  <span class="coffee-phase-title">A Males (12)</span>
+                  <div class="coffee-groups-row" id="t1-males-groups">
+                    <!-- 3 caixes de 4 granets -->
+                  </div>
+                </div>
+                <!-- A Bones -->
+                <div class="coffee-phase-block phase-bones">
+                  <span class="coffee-phase-title">A Bones (12)</span>
+                  <div class="coffee-groups-row" id="t1-bones-groups">
+                    <!-- 3 caixes de 4 granets -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- Columna Ells -->
+              <div class="coffee-team-column" id="coffee-col-team2">
+                <!-- A Males -->
+                <div class="coffee-phase-block phase-males">
+                  <span class="coffee-phase-title">A Males (12)</span>
+                  <div class="coffee-groups-row" id="t2-males-groups">
+                    <!-- 3 caixes de 4 granets -->
+                  </div>
+                </div>
+                <!-- A Bones -->
+                <div class="coffee-phase-block phase-bones">
+                  <span class="coffee-phase-title">A Bones (12)</span>
+                  <div class="coffee-groups-row" id="t2-bones-groups">
+                    <!-- 3 caixes de 4 granets -->
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="game-btn btn-primary close-modal">Tornar al Joc</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL 2: REGLES DEL TRUC VALENCIÀ
+         ============================================================ -->
+    <div id="modal-rules" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title">📖 Regles del Truc Valencià</div>
+          <button class="icon-btn close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <h4>1. La Baralla (22 cartes)</h4>
+          <p>S'utilitzen 22 cartes: els Asos d'espases i bastos, tots els 3, sets bords, 6s, 5s i 4s. S'eliminen sotes, cavalls, reis, dosos i els asos d'oros i copes.</p>
+
+          <h4>2. Jerarquia del Truc (de major a menor)</h4>
+          <ul class="hierarchy-list">
+            <li><span>1. As d'Espases</span> <strong>★ 9</strong></li>
+            <li><span>2. As de Bastos</span> <strong>★ 8</strong></li>
+            <li><span>3. 7 d'Espases</span> <strong>★ 7</strong></li>
+            <li><span>4. 7 d'Ors</span> <strong>★ 6</strong></li>
+            <li><span>5. Els 3s (tots quatre iguals)</span> <strong>★ 5</strong></li>
+            <li><span>6. Sets bords (7 copes i 7 bastos)</span> <strong>★ 4</strong></li>
+            <li><span>7. Els 6s (tots quatre iguals)</span> <strong>★ 3</strong></li>
+            <li><span>8. Els 5s (tots quatre iguals)</span> <strong>★ 2</strong></li>
+            <li><span>9. Els 4s (les més baixes)</span> <strong>★ 1</strong></li>
+          </ul>
+
+          <h4>3. L'Envit (Vocabulari Oficial)</h4>
+          <p>Es canta a la 1a mà abans de jugar. Dues cartes del mateix pal sumen el seu valor + 20 (el màxim és 7+6+20 = 33). Si totes són de diferent pal, val la més alta.</p>
+          <p><strong>Comprovació tradicional:</strong> Si l'Envit és acceptat ("Vull"), les cartes <strong>no es revelen en la 1a mà</strong>, sinó que es comproven i sumen els punts <strong>al final de les 3 mans</strong> per a no donar pistes de les cartes que es tenen per al Truc.</p>
+          <p><strong>Apostes:</strong></p>
+          <ul>
+            <li><strong>Envide</strong>: val 2 punts (o 1 si no es vol).</li>
+            <li><strong>Torne</strong>: val 4 punts (o 2 si no es vol).</li>
+            <li><strong>La Falta</strong>: aposta la cama sencera o el que falta per guanyar.</li>
+          </ul>
+
+          <h4>4. El Truc</h4>
+          <p>Guanya la mà qui guanya 2 de les 3 mans. Si hi ha empat a la 1a mà (empardada), guanya qui guanye la 2a. Si tot empata, guanya la MÀ.</p>
+          <p><strong>Escala del Truc:</strong> Truc (2 pts) &rarr; Retruc (3 pts) &rarr; Quatre val (4 pts) &rarr; Joc Fora.</p>
+
+          <h4>5. Puntuació Tradicional</h4>
+          <p>La cama és a <strong>24 pedres</strong>: els primers 12 punts són <strong>a males</strong> i els 12 següents són <strong>a bones</strong>, comptats tradicionalment amb granets de café agrupats de 4 en 4.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="game-btn btn-primary close-modal">Entès!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL 3: CONFIGURACIÓ
+         ============================================================ -->
+    <div id="modal-settings" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title">⚙️ Configuració</div>
+          <button class="icon-btn close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="setting-row">
+            <label for="setting-mode-select">Modalitat de Joc:</label>
+            <select id="setting-mode-select" style="padding: 6px; border-radius: 6px; background: #222; color: #fff; border: 1px solid #666;">
+              <option value="1v1">1 contra 1 (Mano a mà)</option>
+              <option value="2v2">2 contra 2 (Per Parelles)</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <label for="setting-target-score">Pedres per Cama:</label>
+            <select id="setting-target-score" style="padding: 6px; border-radius: 6px; background: #222; color: #fff; border: 1px solid #666;">
+              <option value="24" selected>24 Pedres (12 a males + 12 a bones)</option>
+              <option value="12">12 Pedres (Només a males)</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <label for="setting-audio">Efectes de So:</label>
+            <input type="checkbox" id="setting-audio" checked style="width: 20px; height: 20px;">
+          </div>
+
+          <div class="setting-row">
+            <label for="setting-vibration">Vibració Hàptica (Mòbil):</label>
+            <input type="checkbox" id="setting-vibration" checked style="width: 20px; height: 20px;">
+          </div>
+
+          <div class="setting-row">
+            <label for="setting-hierarchy">Mostrar ajuda de força (★ 1-9):</label>
+            <input type="checkbox" id="setting-hierarchy" checked style="width: 20px; height: 20px;">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="game-btn btn-primary close-modal">Guardar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL 4: FINAL DE PARTIDA
+         ============================================================ -->
+    <div id="modal-gameover" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-body game-over-banner">
+          <div style="font-size: 3.5rem;" id="gameover-emoji">🏆</div>
+          <div class="game-over-title" id="gameover-title">¡HAS GUANYAT!</div>
+          <div class="game-over-subtitle" id="gameover-subtitle">Heu aconseguit les 24 pedres i us emporteu la cama.</div>
+          <div style="font-size: 1.3rem; font-weight: 800; color: var(--gold-accent); margin-bottom: 20px;" id="gameover-score">24 - 18</div>
+          <button id="btn-rematch" class="game-btn btn-primary" style="width: 100%; padding: 14px;">🔄 Tornar a Jugar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL 5: SALA MULTIJUGADOR LOCAL I CODI QR
+         ============================================================ -->
+    <div id="modal-multiplayer-lobby" class="modal-overlay">
+      <div class="modal-content lobby-modal-content">
+        <div class="modal-header">
+          <div class="modal-title" id="lobby-room-title">🌐 Sala Multijugador (2 vs 2)</div>
+          <button class="icon-btn close-modal" id="btn-cancel-lobby">&times;</button>
+        </div>
+        <div class="modal-body lobby-modal-body">
+          
+          <!-- SELECTOR DE MODALITAT DINS DE LA SALA -->
+          <div class="lobby-mode-switch-row">
+            <button class="mode-pill-toggle active" id="btn-mp-mode-2v2">👥 2 vs 2 (Per Parelles)</button>
+            <button class="mode-pill-toggle" id="btn-mp-mode-1v1">⚔️ 1 vs 1 (Mano a mà)</button>
+          </div>
+
+          <!-- SECCIÓ DEL CODI QR -->
+          <div class="lobby-qr-section">
+            <div class="qr-box-wrapper">
+              <div id="lobby-qrcode" class="lobby-qrcode-canvas"></div>
+            </div>
+            <div class="qr-instructions">
+              <div class="qr-heading">📷 Escaneja per a entrar!</div>
+              <div class="qr-sub">Connecta't a la Zona Wi-Fi d'este mòbil i apunta amb la càmera:</div>
+              <div class="lobby-url-pill" id="lobby-url-text">http://...</div>
+            </div>
+          </div>
+
+          <!-- SECCIÓ DE LES 4 CADIRES -->
+          <div class="lobby-seats-section">
+            <div class="seats-heading">🪑 Cadires de la partida (Ompli buits amb Bots)</div>
+            <div class="lobby-seats-grid" id="lobby-seats-grid">
+              <!-- Cadires generades per multiplayer.js -->
+            </div>
+          </div>
+
+          <div id="lobby-status-msg" class="lobby-status-msg"></div>
+
+        </div>
+        <div class="modal-footer lobby-footer">
+          <button class="game-btn btn-primary btn-large" id="btn-start-mp-game" style="display: none;">▶ COMENÇAR PARTIDA</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL PER A INTRODUIR EL NOM I TRIAR CADIRA AL CONNECTAR-SE COM A CONVIDAT -->
+    <div id="modal-join-room" class="modal-overlay">
+      <div class="modal-content" style="max-width: 360px; width: 92%;">
+        <div class="modal-header">
+          <div class="modal-title">📱 Unir-se a la Sala</div>
+          <button class="icon-btn close-modal" id="btn-cancel-join">&times;</button>
+        </div>
+        <div class="modal-body" style="display: flex; flex-direction: column; gap: 12px; padding: 14px;">
+          <div>
+            <label style="font-size: 0.8rem; font-weight: 700; color: #ddd; display: block; margin-bottom: 5px;">El teu nom:</label>
+            <input type="text" id="input-player-name" placeholder="El teu nom" value="Amic" maxlength="15" style="width: 100%; padding: 10px; font-size: 1rem; border-radius: 6px; border: 1.5px solid var(--gold-accent); background: #111; color: #fff; box-sizing: border-box; text-align: center; font-weight: 800;">
+          </div>
+          
+          <div>
+            <label style="font-size: 0.8rem; font-weight: 700; color: var(--gold-accent); display: block; margin-bottom: 6px;">Tria la teua cadira a la taula:</label>
+            <div class="join-seats-selection" id="join-seats-selection">
+              <!-- Cadires generades per multiplayer.js -->
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer" style="padding: 10px 14px 14px;">
+          <button class="game-btn btn-primary btn-large" id="btn-confirm-join" style="width: 100%;">🪑 Asseure's a la Cadira</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="js/qrcode.min.js"></script>
+  <script src="js/cards.js?v=15"></script>
+  <script src="js/audio.js?v=15"></script>
+  <script src="js/engine.js?v=15"></script>
+  <script src="js/ai.js?v=15"></script>
+  <script src="js/multiplayer.js?v=15"></script>
+  <script src="js/app.js?v=15"></script>
+  
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js?v=15').then(reg => {
+          reg.update();
+        }).catch(err => {
+          console.warn('SW error:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>

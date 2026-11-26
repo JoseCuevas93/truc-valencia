@@ -1,0 +1,1 @@
+# Truc Valencià no requereix cap llibreria externa (usa la llibreria estàndard de Python)

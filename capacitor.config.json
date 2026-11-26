@@ -1,0 +1,14 @@
+{
+  "appId": "com.antigravity.trucvalencia",
+  "appName": "Truc Valencià",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "backgroundColor": "#143d26"
+    }
+  }
+}
