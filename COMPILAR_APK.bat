@@ -1,7 +1,6 @@
 @echo off
-chcp 65001 > nul
 echo ==============================================
-echo   COMPILADOR AUTOMÀTIC DE TRUC VALENCIÀ (APK)
+echo   COMPILADOR AUTOMATIC DE TRUC VALENCIA (APK)
 echo ==============================================
 echo.
 echo [1/3] Actualitzant arxius web...
@@ -20,7 +19,6 @@ copy /y android\app\build\outputs\apk\debug\app-debug.apk truc-valencia.apk > nu
 copy /y truc-valencia.apk "%USERPROFILE%\Downloads\truc-valencia.apk" > nul
 echo.
 echo ==============================================
-echo  ¡APK GENERAT AMB ÈXIT!
-echo  Ubicació: %USERPROFILE%\Downloads\truc-valencia.apk
+echo   APK GENERAT AMB EXIT!
+echo   Ubicacio: %USERPROFILE%\Downloads\truc-valencia.apk
 echo ==============================================
-pause

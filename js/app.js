@@ -419,6 +419,41 @@ class TrucApp {
     }
   }
 
+  // Dibuixa les cartes al tauler de bases 1v1 sincronitzat amb l'estat del motor
+  renderTableCards1v1() {
+    const h = this.engine.currentHand;
+    if (!h) return;
+
+    for (let t = 0; t < 3; t++) {
+      const trick = h.tricks[t];
+      const slotTop = document.getElementById(`slot-top-${t}`);
+      const slotP1 = document.getElementById(`slot-p1-${t}`);
+
+      const cardP0 = trick && trick.cards ? trick.cards[0] : null;
+      const cardP1 = trick && trick.cards ? trick.cards[1] : null;
+
+      if (slotP1) {
+        if (cardP0) {
+          slotP1.innerHTML = renderCardHTML(cardP0, { playable: false, showHierarchy: this.showHierarchy });
+          slotP1.classList.add('filled');
+        } else {
+          slotP1.innerHTML = '';
+          slotP1.classList.remove('filled');
+        }
+      }
+
+      if (slotTop) {
+        if (cardP1) {
+          slotTop.innerHTML = renderCardHTML(cardP1, { playable: false, showHierarchy: this.showHierarchy });
+          slotTop.classList.add('filled');
+        } else {
+          slotTop.innerHTML = '';
+          slotTop.classList.remove('filled');
+        }
+      }
+    }
+  }
+
   startNewGame() {
     this.engine.resetMatch();
     this.updateScoreboard();
@@ -907,11 +942,7 @@ class TrucApp {
     if (this.engine.mode === '2v2') {
       this.renderSquareTableCards();
     } else {
-      const slot = document.getElementById(`slot-p1-${h.currentTrick}`);
-      if (slot) {
-        slot.innerHTML = renderCardHTML(card, { playable: false, showHierarchy: this.showHierarchy });
-        slot.classList.add('filled');
-      }
+      this.renderTableCards1v1();
     }
 
     this.renderPlayerCards();
@@ -1508,12 +1539,7 @@ class TrucApp {
       if (this.engine.mode === '2v2') {
         this.renderSquareTableCards();
       } else {
-        const slotId = `slot-top-${currentTrick}`;
-        const slot = document.getElementById(slotId);
-        if (slot) {
-          slot.innerHTML = renderCardHTML(cardToPlay, { playable: false, showHierarchy: this.showHierarchy });
-          slot.classList.add('filled');
-        }
+        this.renderTableCards1v1();
       }
 
       this.renderOtherPlayersCards();
@@ -1752,16 +1778,12 @@ class TrucApp {
         const remainingCard = h.hands[p] && h.hands[p][0];
         if (remainingCard) {
           this.engine.playCard(p, remainingCard);
-
-          if (this.engine.mode !== '2v2') {
-            const slot = document.getElementById(p === 0 ? 'slot-p1-2' : 'slot-top-2');
-            if (slot) {
-              slot.innerHTML = renderCardHTML(remainingCard, { playable: false, showHierarchy: this.showHierarchy });
-              slot.classList.add('filled');
-            }
-          }
         }
       });
+
+      if (this.engine.mode !== '2v2') {
+        this.renderTableCards1v1();
+      }
 
       trucAudio.playCardSlap();
       this.renderPlayerCards();

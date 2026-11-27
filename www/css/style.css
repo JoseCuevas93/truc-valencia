@@ -958,6 +958,19 @@ html, body {
   background: rgba(0, 0, 0, 0.4);
 }
 
+/* Orla interior tradicional de la Baralla Espanyola */
+.card-inner-frame {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  border: 1px solid rgba(160, 130, 80, 0.35);
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 1;
+}
+
 .card-corner {
   display: flex;
   flex-direction: column;
@@ -965,23 +978,25 @@ html, body {
   line-height: 1;
   position: absolute;
   padding: 2px 3px;
+  z-index: 4;
 }
 
 .corner-top {
-  top: 2px;
-  left: 2px;
+  top: 4px;
+  left: 4px;
 }
 
 .corner-bottom {
-  bottom: 2px;
-  right: 2px;
+  bottom: 4px;
+  right: 4px;
   transform: rotate(180deg);
 }
 
 .card-corner-number {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 900;
   color: #222;
+  margin-bottom: 1px;
 }
 
 .card-center-symbols {
@@ -989,16 +1004,57 @@ html, body {
   align-items: center;
   justify-content: center;
   flex: 1;
+  z-index: 2;
 }
 
 .card-center-grid {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 16px 12px;
+  display: grid;
+  width: 100%;
   height: 100%;
+  padding: 10px 8px;
+  box-sizing: border-box;
+  place-items: center;
+  align-content: space-around;
+  justify-content: space-around;
+  z-index: 2;
+}
+
+.card-center-grid.count-3 {
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(3, 1fr);
+  padding: 12px 16px;
+}
+
+.card-center-grid.count-4 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  padding: 12px 10px;
+}
+
+.card-center-grid.count-5 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr 1fr;
+  padding: 10px 8px;
+}
+.card-center-grid.count-5 .grid-icon:nth-child(5) {
+  grid-column: 1 / span 2;
+  grid-row: 2;
+}
+
+.card-center-grid.count-6 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(3, 1fr);
+  padding: 10px 8px;
+}
+
+.card-center-grid.count-7 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(4, 1fr);
+  padding: 8px 8px;
+}
+.card-center-grid.count-7 .grid-icon:nth-child(7) {
+  grid-column: 1 / span 2;
+  grid-row: 1;
 }
 
 .grid-icon {
@@ -1019,6 +1075,7 @@ html, body {
   padding: 2px 24px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
   letter-spacing: 0.5px;
+  z-index: 5;
 }
 
 .card-power-pill {
@@ -1026,19 +1083,20 @@ html, body {
   bottom: 2px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(30, 30, 30, 0.85);
+  background: rgba(30, 30, 30, 0.88);
   color: var(--gold-accent);
   font-size: 0.52rem;
   font-weight: 800;
   padding: 1px 4px;
   border-radius: 5px;
   border: 0.5px solid var(--gold-dark);
+  z-index: 6;
 }
 
-.suit-oros .card-corner-number { color: #8a6d0b; }
-.suit-copas .card-corner-number { color: #962d22; }
-.suit-espadas .card-corner-number { color: #1c2833; }
-.suit-bastos .card-corner-number { color: #196f3d; }
+.suit-oros .card-corner-number { color: #854d0e; }
+.suit-copas .card-corner-number { color: #b91c1c; }
+.suit-espadas .card-corner-number { color: #0f172a; }
+.suit-bastos .card-corner-number { color: #15803d; }
 
 /* ============================================================
    4. MARCADOR TRADICIONAL DE GRANETS DE CAFÉ (4 en 4)
@@ -1517,22 +1575,37 @@ html, body {
   border: 1px solid rgba(245, 197, 24, 0.35);
   border-radius: 10px;
   padding: 10px;
+  box-sizing: border-box;
 }
 
 .qr-box-wrapper {
   background: #ffffff;
-  padding: 6px;
+  padding: 10px;
   border-radius: 8px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
   flex-shrink: 0;
+  box-sizing: border-box;
+  overflow: visible;
 }
 
 .lobby-qrcode-canvas {
-  width: 130px;
-  height: 130px;
+  width: 124px;
+  height: 124px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+}
+
+.lobby-qrcode-canvas canvas,
+.lobby-qrcode-canvas img {
+  display: block;
+  width: 124px !important;
+  height: 124px !important;
+  max-width: 100%;
 }
 
 .qr-instructions {

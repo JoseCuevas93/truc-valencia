@@ -367,8 +367,8 @@ class TrucMultiplayer {
       try {
         this.qrCodeInstance = new QRCode(this.qrContainer, {
           text: joinUrl,
-          width: 140,
-          height: 140,
+          width: 124,
+          height: 124,
           colorDark: '#0a1c12',
           colorLight: '#ffffff',
           correctLevel: QRCode.CorrectLevel.M
@@ -606,7 +606,11 @@ class TrucMultiplayer {
       if (this.isHost) {
         // L'amfitrió valida i executa la carta al motor
         this.app.engine.playCard(fromSeat, event.card, true);
-        this.app.renderSquareTableCards();
+        if (this.app.engine.mode === '2v2') {
+          this.app.renderSquareTableCards();
+        } else {
+          this.app.renderTableCards1v1();
+        }
         this.app.renderOtherPlayersCards();
         trucAudio.playCardSlap();
         this.app.checkTrickOrTurn();
@@ -636,7 +640,11 @@ class TrucMultiplayer {
         if (event.turnIndex !== undefined && this.app.engine.currentHand) {
           this.app.engine.currentHand.turnIndex = event.turnIndex;
         }
-        this.app.renderSquareTableCards();
+        if (this.app.engine.mode === '2v2') {
+          this.app.renderSquareTableCards();
+        } else {
+          this.app.renderTableCards1v1();
+        }
         this.app.renderOtherPlayersCards();
         this.app.checkTrickOrTurn();
         this.app.updateActionButtons();
