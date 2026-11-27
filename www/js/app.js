@@ -132,7 +132,7 @@ class TrucApp {
       this.setupMode('2v2');
     });
 
-    // Multijugador Local (Zona Wi-Fi / Hotspot)
+    // Multijugador Local / Online - Crear Sala
     const btnMp = document.getElementById('btn-choose-multiplayer');
     if (btnMp) {
       btnMp.addEventListener('click', () => {
@@ -143,40 +143,74 @@ class TrucApp {
       });
     }
 
+    // Modal per a Unir-se a Sala (amb codi o QR)
+    const modalJoin = document.getElementById('modal-join-room');
+    const inputRoomCode = document.getElementById('input-join-room-code');
+    const inputName = document.getElementById('input-player-name');
+    const btnConfirmJoin = document.getElementById('btn-confirm-join');
+    const btnCancelJoin = document.getElementById('btn-cancel-join');
+    const btnJoinRoomChoice = document.getElementById('btn-choose-join-room');
+
+    if (btnJoinRoomChoice) {
+      btnJoinRoomChoice.addEventListener('click', () => {
+        this.closeModal(this.modalWelcome);
+        if (modalJoin) {
+          modalJoin.classList.add('active');
+          if (inputRoomCode) {
+            inputRoomCode.value = '';
+            setTimeout(() => inputRoomCode.focus(), 150);
+          }
+          this.multiplayer.renderJoinSeatChoices('2v2');
+        }
+      });
+    }
+
+    if (btnConfirmJoin && inputName) {
+      btnConfirmJoin.onclick = () => {
+        const pName = inputName.value.trim() || 'Amic';
+        const rCode = (inputRoomCode ? inputRoomCode.value.trim().toUpperCase() : '') || 'TRUC';
+        if (!rCode) {
+          alert('Has d\'introduir el codi de la sala!');
+          if (inputRoomCode) inputRoomCode.focus();
+          return;
+        }
+        if (modalJoin) modalJoin.classList.remove('active');
+        const chosenSeat = this.multiplayer.selectedJoinSeat;
+        this.multiplayer.joinRoom(rCode, pName, chosenSeat);
+      };
+
+      if (inputRoomCode) {
+        inputRoomCode.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            inputName.focus();
+          }
+        });
+      }
+
+      inputName.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          btnConfirmJoin.click();
+        }
+      });
+    }
+
+    if (btnCancelJoin) {
+      btnCancelJoin.onclick = () => {
+        if (modalJoin) modalJoin.classList.remove('active');
+        this.openModal(this.modalWelcome);
+      };
+    }
+
     // Comprova si hem entrat directament escanejant un QR (?join=SALA)
     const urlParams = new URLSearchParams(window.location.search);
     const joinCode = urlParams.get('join');
     if (joinCode) {
       this.closeModal(this.modalWelcome);
-      const modalJoin = document.getElementById('modal-join-room');
       if (modalJoin) {
         modalJoin.classList.add('active');
+        if (inputRoomCode) inputRoomCode.value = joinCode.toUpperCase();
         const joinMode = urlParams.get('mode') || '2v2';
         this.multiplayer.renderJoinSeatChoices(joinMode);
-      }
-
-      const btnConfirm = document.getElementById('btn-confirm-join');
-      const inputName = document.getElementById('input-player-name');
-      const btnCancelJoin = document.getElementById('btn-cancel-join');
-      if (btnConfirm && inputName) {
-        btnConfirm.onclick = () => {
-          const pName = inputName.value.trim() || 'Amic';
-          if (modalJoin) modalJoin.classList.remove('active');
-          const chosenSeat = this.multiplayer.selectedJoinSeat;
-          this.multiplayer.joinRoom(joinCode, pName, chosenSeat);
-        };
-
-        inputName.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            btnConfirm.click();
-          }
-        });
-      }
-      if (btnCancelJoin) {
-        btnCancelJoin.onclick = () => {
-          if (modalJoin) modalJoin.classList.remove('active');
-          this.openModal(this.modalWelcome);
-        };
       }
     }
 

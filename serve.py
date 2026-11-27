@@ -203,7 +203,7 @@ def handle_websocket(sock, client_addr):
 
                 # 1. Crear Sala
                 if mtype == "create_room":
-                    code = msg.get("room", "TRUC").upper()
+                    code = msg.get("room", "TRUC").upper().strip()
                     mode = msg.get("mode", "2v2")
                     name = msg.get("name", "Tu (Amfitrió)")
                     current_room = get_or_create_room(code, mode)
@@ -223,10 +223,27 @@ def handle_websocket(sock, client_addr):
 
                 # 2. Unir-se a Sala
                 elif mtype == "join_room":
-                    code = msg.get("room", "TRUC").upper()
+                    code = msg.get("room", "TRUC").upper().strip()
                     name = msg.get("name", "Convidat")
                     seat_req = msg.get("seatRequested")
-                    current_room = get_or_create_room(code)
+
+                    with ROOMS_LOCK:
+                        current_room = ROOMS.get(code)
+
+                    if not current_room:
+                        sock.sendall(ws_encode_frame(json.dumps({
+                            "type": "error",
+                            "message": f"La sala #{code} no existeix o l'amfitrió s'ha desconnectat."
+                        })))
+                        continue
+
+                    if current_room.started:
+                        sock.sendall(ws_encode_frame(json.dumps({
+                            "type": "error",
+                            "message": f"La partida a la sala #{code} ja ha començat!"
+                        })))
+                        continue
+
                     assigned_seat = None
 
                     with current_room.lock:
@@ -335,6 +352,13 @@ def handle_websocket(sock, client_addr):
                 "seat": current_seat,
                 "roomInfo": current_room.get_info()
             })
+            # Neteja de la sala si ja no queda cap persona connectada
+            with current_room.lock:
+                any_connected = any(s.get("connected") and not s.get("isBot") for s in current_room.seats)
+            if not any_connected:
+                with ROOMS_LOCK:
+                    if current_room.code in ROOMS and ROOMS[current_room.code] is current_room:
+                        del ROOMS[current_room.code]
         try:
             sock.close()
         except Exception:

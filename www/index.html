@@ -311,12 +311,21 @@
               </div>
             </button>
 
-            <!-- Multijugador Local (Zona Wi-Fi / Hotspot) -->
+            <!-- Multijugador Crear Sala -->
             <button class="mode-card-btn highlight-mp" id="btn-choose-multiplayer">
               <div class="mode-card-icon">📱📶🌐</div>
               <div class="mode-card-info">
-                <span class="mode-card-title" style="color: #2ecc71;">🌐 Multijugador Local (Hotspot)</span>
-                <span class="mode-card-desc">Crea una sala amb el teu mòbil. Els amics escanegen el QR i pots omplir amb Bots!</span>
+                <span class="mode-card-title" style="color: #2ecc71;">🌐 Crear Sala Online</span>
+                <span class="mode-card-desc">Crea una partida nova amb codi únic i QR per a convidar amics.</span>
+              </div>
+            </button>
+
+            <!-- Multijugador Unir-se a Sala -->
+            <button class="mode-card-btn" id="btn-choose-join-room" style="border: 1px solid rgba(52, 152, 219, 0.4); background: rgba(52, 152, 219, 0.08);">
+              <div class="mode-card-icon">🔑🚪👥</div>
+              <div class="mode-card-info">
+                <span class="mode-card-title" style="color: #3498db;">🔑 Entrar a Sala amb Codi</span>
+                <span class="mode-card-desc">T'han donat un codi de 4 lletres? Introdueix-lo ací per a jugar.</span>
               </div>
             </button>
           </div>
@@ -526,7 +535,10 @@
             </div>
             <div class="qr-instructions">
               <div class="qr-heading">📷 Escaneja per a entrar!</div>
-              <div class="qr-sub">Connecta't a la Zona Wi-Fi d'este mòbil i apunta amb la càmera:</div>
+              <div class="qr-sub">O comparteix el codi de sala:</div>
+              <div style="margin: 6px 0;">
+                <span id="lobby-room-code-badge" style="font-size: 1.35rem; font-weight: 900; color: #f1c40f; letter-spacing: 3px; background: rgba(0,0,0,0.5); padding: 4px 12px; border-radius: 6px; border: 1px solid var(--gold-accent); display: inline-block;">TRUC</span>
+              </div>
               <div class="lobby-url-pill" id="lobby-url-text">http://...</div>
             </div>
           </div>
@@ -557,6 +569,10 @@
         </div>
         <div class="modal-body" style="display: flex; flex-direction: column; gap: 12px; padding: 14px;">
           <div>
+            <label style="font-size: 0.8rem; font-weight: 700; color: #f1c40f; display: block; margin-bottom: 5px;">Codi de Sala (4 caràcters):</label>
+            <input type="text" id="input-join-room-code" placeholder="Ex: K4P7" maxlength="6" style="width: 100%; padding: 10px; font-size: 1.25rem; border-radius: 6px; border: 1.5px solid var(--gold-accent); background: #111; color: #f1c40f; box-sizing: border-box; text-align: center; font-weight: 900; text-transform: uppercase; letter-spacing: 3px;">
+          </div>
+          <div>
             <label style="font-size: 0.8rem; font-weight: 700; color: #ddd; display: block; margin-bottom: 5px;">El teu nom:</label>
             <input type="text" id="input-player-name" placeholder="El teu nom" value="Amic" maxlength="15" style="width: 100%; padding: 10px; font-size: 1rem; border-radius: 6px; border: 1.5px solid var(--gold-accent); background: #111; color: #fff; box-sizing: border-box; text-align: center; font-weight: 800;">
           </div>
@@ -577,17 +593,17 @@
   </div>
 
   <script src="js/qrcode.min.js"></script>
-  <script src="js/cards.js?v=15"></script>
-  <script src="js/audio.js?v=15"></script>
-  <script src="js/engine.js?v=15"></script>
-  <script src="js/ai.js?v=15"></script>
-  <script src="js/multiplayer.js?v=15"></script>
-  <script src="js/app.js?v=15"></script>
+  <script src="js/cards.js?v=16"></script>
+  <script src="js/audio.js?v=16"></script>
+  <script src="js/engine.js?v=16"></script>
+  <script src="js/ai.js?v=16"></script>
+  <script src="js/multiplayer.js?v=16"></script>
+  <script src="js/app.js?v=16"></script>
   
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=15').then(reg => {
+        navigator.serviceWorker.register('sw.js?v=16').then(reg => {
           reg.update();
         }).catch(err => {
           console.warn('SW error:', err);

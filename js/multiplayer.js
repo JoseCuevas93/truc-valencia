@@ -29,6 +29,7 @@ class TrucMultiplayer {
     this.btnStartMpGame = document.getElementById('btn-start-mp-game');
     this.btnCancelLobby = document.getElementById('btn-cancel-lobby');
     this.lobbyStatusMsg = document.getElementById('lobby-status-msg');
+    this.lobbyRoomCodeBadge = document.getElementById('lobby-room-code-badge');
 
     if (this.btnStartMpGame) {
       this.btnStartMpGame.addEventListener('click', () => this.handleStartGame());
@@ -123,10 +124,21 @@ class TrucMultiplayer {
     }
   }
 
+  generateRoomCode() {
+    // Genera un codi aleatori de 4 caràcters fàcils de llegir (sense caràcters confusos com 0/O, 1/I)
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 4; i++) {
+      code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return code;
+  }
+
   // --- ACCIONS DE L'AMFITRIÓ ---
 
   async hostCreateRoom(mode = '2v2', hostName = 'Tu (Amfitrió)') {
     this.gameStarted = false;
+    this.roomCode = this.generateRoomCode();
     this.mode = mode;
     this.isHost = true;
     this.mySeat = 0;
@@ -221,16 +233,18 @@ class TrucMultiplayer {
 
   joinRoom(roomCode = 'TRUC', playerName = 'Amic', seatRequested = null) {
     this.gameStarted = false;
-    this.roomCode = roomCode.toUpperCase();
+    this.roomCode = (roomCode || 'TRUC').trim().toUpperCase();
     this.isHost = false;
     this.selectedJoinSeat = seatRequested !== null ? seatRequested : (this.selectedJoinSeat || 2);
 
-    this.connect(() => {
-      this.send({
-        type: 'join_room',
-        room: this.roomCode,
-        name: playerName,
-        seatRequested: this.selectedJoinSeat
+    this.fetchServerInfo().then(() => {
+      this.connect(() => {
+        this.send({
+          type: 'join_room',
+          room: this.roomCode,
+          name: playerName,
+          seatRequested: this.selectedJoinSeat
+        });
       });
     });
   }
@@ -295,6 +309,7 @@ class TrucMultiplayer {
 
       case 'error':
         alert(msg.message || 'Error a la sala');
+        this.disconnectAndClose();
         break;
     }
   }
@@ -330,6 +345,9 @@ class TrucMultiplayer {
     this.mode = roomInfo.mode || this.mode;
     if (this.lobbyRoomTitle) {
       this.lobbyRoomTitle.textContent = `Sala: #${roomInfo.room} (${this.mode === '2v2' ? '2 vs 2' : '1 vs 1'})`;
+    }
+    if (this.lobbyRoomCodeBadge) {
+      this.lobbyRoomCodeBadge.textContent = roomInfo.room;
     }
 
     const btn2v2 = document.getElementById('btn-mp-mode-2v2');
