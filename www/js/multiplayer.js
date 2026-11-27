@@ -54,7 +54,7 @@ class TrucMultiplayer {
     }
   }
 
-  // Detecta URL del servidor local via API o host actual
+  // Detecta URL del servidor via API o host actual
   async fetchServerInfo() {
     try {
       const res = await fetch('/api/info');
@@ -64,21 +64,31 @@ class TrucMultiplayer {
         return data;
       }
     } catch (e) {
-      console.warn('No s\'ha pogut obtindre /api/info, usant window.location');
+      console.warn('No s\'ha pogut obtindre /api/info');
+    }
+    // Si s'executa des de l'aplicació mòbil (APK / localhost), connecta al servidor online oficial
+    if (window.location.hostname === 'localhost' || window.location.protocol === 'capacitor:') {
+      this.localServerUrl = 'https://truc-valencia.onrender.com';
+      return { url: this.localServerUrl };
     }
     this.localServerUrl = `${window.location.protocol}//${window.location.host}`;
     return { url: this.localServerUrl };
   }
 
-  // Connecta al servidor WebSocket local
+  // Connecta al servidor WebSocket
   connect(onOpen) {
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
       if (onOpen) onOpen();
       return;
     }
 
-    const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsUrl = `${proto}//${window.location.host}/ws`;
+    let wsUrl;
+    if (window.location.hostname === 'localhost' || window.location.protocol === 'capacitor:') {
+      wsUrl = 'wss://truc-valencia.onrender.com/ws';
+    } else {
+      const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      wsUrl = `${proto}//${window.location.host}/ws`;
+    }
 
     this.ws = new WebSocket(wsUrl);
 
