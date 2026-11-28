@@ -424,17 +424,12 @@ function renderBastosCardSymbols(n) {
 }
 
 /**
- * Renderitza la disposició interna dels símbols segons el nombre de la carta (seguint fidelment la foto de la baralla espanyola)
+ * Renderitza la imatge autèntica oficial de la carta (100% Fournier per a les 22 cartes)
  */
 function renderCardSymbols(card) {
   const n = card.number;
 
-  // Pal de Bastos (As HD, 3 HD, i 4, 5, 6, 7 en el disseny tradicional segons la petició)
-  if (card.suit === SUITS.BASTOS) {
-    return renderBastosCardSymbols(n);
-  }
-
-  // As d'Espases (La Major) - Imatge HD 682x1024
+  // As d'Espases (La Major) - Imatge HD
   if (card.suit === SUITS.ESPADAS && n === 1) {
     return `
       <div class="card-bastos-art card-bastos-img-container">
@@ -443,7 +438,16 @@ function renderCardSymbols(card) {
     `;
   }
 
-  // Totes les altres cartes d'Ors, Copes i Espases (3, 4, 5, 6, 7) usen la imatge oficial de la baralla
+  // As de Bastos (El Bast) - Imatge HD
+  if (card.suit === SUITS.BASTOS && n === 1) {
+    return `
+      <div class="card-bastos-art card-bastos-img-container">
+        <img src="icons/as_bastos.jpg" alt="As de Bastos (El Bast)" class="card-bastos-full-img" />
+      </div>
+    `;
+  }
+
+  // Totes les altres cartes (3, 4, 5, 6, 7 de Bastos, Espases, Copes i Ors)
   return `
     <div class="card-bastos-art card-bastos-img-container">
       <img src="icons/${n}_${card.suit}.png" alt="${card.name}" class="card-bastos-full-img" />
@@ -457,7 +461,6 @@ function renderCardSymbols(card) {
 function renderCardHTML(card, options = {}) {
   const isHidden = options.hidden || false;
   const isPlayable = options.playable || false;
-  const showHierarchy = options.showHierarchy !== false;
 
   if (isHidden) {
     return `
@@ -469,29 +472,6 @@ function renderCardHTML(card, options = {}) {
     `;
   }
 
-  const badgeClass = card.isSpecial ? 'special-badge' : '';
-  const specialBadge = card.isSpecial
-    ? `<div class="card-ribbon ${badgeClass}">${card.alias.toUpperCase()}</div>`
-    : '';
-
-  const hierarchyBadge = showHierarchy
-    ? `<span class="card-power-pill" title="Força al Truc: ${card.rank}/9">★ ${card.rank}</span>`
-    : '';
-
-  const hasCornerOverlays = (card.suit === SUITS.BASTOS && card.number !== 1 && card.number !== 3);
-  const cornerTopHTML = hasCornerOverlays ? `
-      <!-- Índex Superior Esquerre -->
-      <div class="card-corner corner-top">
-        <span class="card-corner-number">${card.number}</span>
-      </div>
-  ` : '';
-  const cornerBottomHTML = hasCornerOverlays ? `
-      <!-- Índex Inferior Dret (invertit) -->
-      <div class="card-corner corner-bottom">
-        <span class="card-corner-number">${card.number}</span>
-      </div>
-  ` : '';
-
   return `
     <div class="card card-front suit-${card.suit} ${isPlayable ? 'playable' : ''}" 
          data-card-id="${card.id}" 
@@ -499,12 +479,8 @@ function renderCardHTML(card, options = {}) {
          data-suit="${card.suit}"
          data-number="${card.number}">
       
-      ${cornerTopHTML}
-
-      <!-- Símbols centrals organitzats segons el nombre -->
+      <!-- Imatge completa neta Fournier sense sobreimpressions -->
       ${renderCardSymbols(card)}
-
-      ${cornerBottomHTML}
     </div>
   `;
 }
