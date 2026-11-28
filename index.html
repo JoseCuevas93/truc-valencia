@@ -12,14 +12,14 @@
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="manifest.webmanifest">
   
-  <link rel="stylesheet" href="css/style.css?v=25">
+  <link rel="stylesheet" href="css/style.css?v=26">
   
   <!-- Neteja automàtica de memòria cau antiga -->
   <script>
     if ('caches' in window) {
       caches.keys().then(keys => {
         keys.forEach(key => {
-          if (key !== 'truc-valencia-v25') {
+          if (key !== 'truc-valencia-v26') {
             console.log('Purgant memòria cau antiga:', key);
             caches.delete(key);
           }
@@ -593,17 +593,17 @@
   </div>
 
   <script src="js/qrcode.min.js"></script>
-  <script src="js/cards.js?v=25"></script>
-  <script src="js/audio.js?v=25"></script>
-  <script src="js/engine.js?v=25"></script>
-  <script src="js/ai.js?v=25"></script>
-  <script src="js/multiplayer.js?v=25"></script>
-  <script src="js/app.js?v=25"></script>
+  <script src="js/cards.js?v=26"></script>
+  <script src="js/audio.js?v=26"></script>
+  <script src="js/engine.js?v=26"></script>
+  <script src="js/ai.js?v=26"></script>
+  <script src="js/multiplayer.js?v=26"></script>
+  <script src="js/app.js?v=26"></script>
   
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=25').then(reg => {
+        navigator.serviceWorker.register('sw.js?v=26').then(reg => {
           reg.update();
         }).catch(err => {
           console.warn('SW error:', err);

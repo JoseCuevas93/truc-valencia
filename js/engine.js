@@ -352,8 +352,13 @@ class TrucEngine {
     const team = TrucEngine.getPlayerTeam(playerIdx);
 
     if (h.truc.pendingResponseFromTeam !== null) return false;
+    if (h.envit && h.envit.pendingResponseFromTeam !== null) return false;
     if (h.truc.level >= 5) return false;
     if (h.truc.lastCallerTeam === team && h.truc.level > 1) return false;
+
+    // Només es pot cantar Truc en el teu torn (abans de jugar carta)
+    if (h.turnIndex !== playerIdx) return false;
+
     return true;
   }
 

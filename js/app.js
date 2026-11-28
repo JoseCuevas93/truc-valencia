@@ -837,10 +837,16 @@ class TrucApp {
     this.elResponseDock.style.display = 'none';
     this.elStandardDock.style.display = 'flex';
 
-    // Botó Truc
-    this.btnCallTruc.disabled = !this.engine.canCallTruc(myIdx);
+    // Botó Truc (soles actiu en el teu torn)
+    const canTruc = this.engine.canCallTruc(myIdx);
+    this.btnCallTruc.disabled = !canTruc;
     const trucLabels = { 1: '⚡ Truc', 2: '⚡ Retruque', 3: '⚡ Quatre val', 4: '⚡ Joc Fora' };
     this.btnCallTruc.textContent = trucLabels[h.truc.level] || '⚡ Truc';
+    if (!canTruc && h.turnIndex !== myIdx) {
+      this.btnCallTruc.title = 'Només pots trucar en el teu torn';
+    } else {
+      this.btnCallTruc.title = '';
+    }
 
     // Botó Envit / Fes-ne una segons 1v1 o 2v2
     if (this.engine.mode === '2v2') {
