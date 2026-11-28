@@ -443,6 +443,24 @@ function renderCardSymbols(card) {
     `;
   }
 
+  // Si és el 7 d'Espases (Manilla d'Espases), usa la imatge de la baralla
+  if (card.suit === SUITS.ESPADAS && n === 7) {
+    return `
+      <div class="card-bastos-art card-bastos-img-container">
+        <img src="icons/7_espadas.png" alt="7 d'Espases (Manilla)" class="card-bastos-full-img" />
+      </div>
+    `;
+  }
+
+  // Si és el 7 d'Ors (Manilla d'Ors), usa la imatge de la baralla
+  if (card.suit === SUITS.OROS && n === 7) {
+    return `
+      <div class="card-bastos-art card-bastos-img-container">
+        <img src="icons/7_oros.png" alt="7 d'Ors (Manilla)" class="card-bastos-full-img" />
+      </div>
+    `;
+  }
+
   if (n === 1) {
     return `<div class="card-center-symbols single-symbol">${getSuitIconSVG(card.suit, 56)}</div>`;
   }
@@ -561,7 +579,10 @@ function renderCardHTML(card, options = {}) {
     ? `<span class="card-power-pill" title="Força al Truc: ${card.rank}/9">★ ${card.rank}</span>`
     : '';
 
-  const isFullImageCard = (card.number === 1 && (card.suit === SUITS.BASTOS || card.suit === SUITS.ESPADAS)) || (card.number === 3 && card.suit === SUITS.BASTOS);
+  const isFullImageCard = 
+    (card.number === 1 && (card.suit === SUITS.BASTOS || card.suit === SUITS.ESPADAS)) || 
+    (card.number === 3 && card.suit === SUITS.BASTOS) ||
+    (card.number === 7 && (card.suit === SUITS.ESPADAS || card.suit === SUITS.OROS));
   const cornerTopHTML = isFullImageCard ? '' : `
       <!-- Índex Superior Esquerre (estil net i fidel a la foto de la baralla) -->
       <div class="card-corner corner-top">
