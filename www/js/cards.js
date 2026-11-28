@@ -336,24 +336,8 @@ function renderBastosCardSymbols(n) {
 
   if (n === 1) {
     return `
-      <div class="card-bastos-art">
-        <svg viewBox="0 0 68 98" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
-          ${defs}
-          <g transform="translate(34, 49) rotate(-16) scale(1.65, 1.75)">
-            <path d="M-4 -10 C-11 -15 -9 -4 -3 -3 Z" fill="url(#leafGrad)" stroke="#052e16" stroke-width="0.5"/>
-            <path d="M4 -5 C11 -10 11 0 3 3 Z" fill="url(#leafGrad)" stroke="#052e16" stroke-width="0.5"/>
-            <path d="M-4 3 C-11 0 -9 9 -2 8 Z" fill="url(#leafGrad)" stroke="#052e16" stroke-width="0.5"/>
-            <path d="M3 10 C10 8 9 16 2 14 Z" fill="url(#leafGrad)" stroke="#052e16" stroke-width="0.5"/>
-            <path d="M-2.5 16 L-3.5 12 C-3 6 -4 1 -3.5 -5 C-5.5 -10 -5 -16 0 -17 C5 -16 5.5 -10 3.5 -5 C4 1 3 6 3.5 12 L2.5 16 Z" 
-                  fill="url(#bastoGold)" stroke="#451a03" stroke-width="0.9" stroke-linejoin="round"/>
-            <ellipse cx="0" cy="-14" rx="4" ry="1.5" fill="#fef08a" stroke="#78350f" stroke-width="0.6"/>
-            <circle cx="-2" cy="-7" r="1.5" fill="#78350f"/>
-            <circle cx="2" cy="0" r="1.6" fill="#78350f"/>
-            <circle cx="-1.8" cy="7" r="1.5" fill="#78350f"/>
-            <path d="M-3 -3 Q0 -1 3 -3" stroke="#ea580c" stroke-width="1.2" fill="none"/>
-            <path d="M-2.5 5 Q0 7 2.5 5" stroke="#ea580c" stroke-width="1.2" fill="none"/>
-          </g>
-        </svg>
+      <div class="card-bastos-art card-bastos-img-container">
+        <img src="icons/as_bastos.jpg" alt="El Bast" class="card-bastos-full-img" />
       </div>
     `;
   }
@@ -578,6 +562,20 @@ function renderCardHTML(card, options = {}) {
     ? `<span class="card-power-pill" title="Força al Truc: ${card.rank}/9">★ ${card.rank}</span>`
     : '';
 
+  const isAsBastos = (card.suit === SUITS.BASTOS && card.number === 1);
+  const cornerTopHTML = isAsBastos ? '' : `
+      <!-- Índex Superior Esquerre (estil net i fidel a la foto de la baralla) -->
+      <div class="card-corner corner-top">
+        <span class="card-corner-number">${card.number}</span>
+      </div>
+  `;
+  const cornerBottomHTML = isAsBastos ? '' : `
+      <!-- Índex Inferior Dret (invertit com a la foto) -->
+      <div class="card-corner corner-bottom">
+        <span class="card-corner-number">${card.number}</span>
+      </div>
+  `;
+
   return `
     <div class="card card-front suit-${card.suit} ${isPlayable ? 'playable' : ''}" 
          data-card-id="${card.id}" 
@@ -585,10 +583,7 @@ function renderCardHTML(card, options = {}) {
          data-suit="${card.suit}"
          data-number="${card.number}">
       
-      <!-- Índex Superior Esquerre (estil net i fidel a la foto de la baralla) -->
-      <div class="card-corner corner-top">
-        <span class="card-corner-number">${card.number}</span>
-      </div>
+      ${cornerTopHTML}
 
       <!-- Badge especial si és La Major, El Bast o Manilla -->
       ${specialBadge}
@@ -599,10 +594,7 @@ function renderCardHTML(card, options = {}) {
       <!-- Força/Jerarquia per facilitar el joc -->
       ${hierarchyBadge}
 
-      <!-- Índex Inferior Dret (invertit com a la foto) -->
-      <div class="card-corner corner-bottom">
-        <span class="card-corner-number">${card.number}</span>
-      </div>
+      ${cornerBottomHTML}
     </div>
   `;
 }
