@@ -429,12 +429,12 @@ function renderBastosCardSymbols(n) {
 function renderCardSymbols(card) {
   const n = card.number;
 
-  // Si és del pal de Bastos, usa el renderitzador dedicat tradicional de Bastos
+  // Pal de Bastos (As HD, 3 HD, i 4, 5, 6, 7 en el disseny tradicional segons la petició)
   if (card.suit === SUITS.BASTOS) {
     return renderBastosCardSymbols(n);
   }
 
-  // Si és l'As d'Espases (La Major), usa la imatge d'alta resolució Fournier oficial
+  // As d'Espases (La Major) - Imatge HD 682x1024
   if (card.suit === SUITS.ESPADAS && n === 1) {
     return `
       <div class="card-bastos-art card-bastos-img-container">
@@ -443,113 +443,12 @@ function renderCardSymbols(card) {
     `;
   }
 
-  // Si és el 7 d'Espases (Manilla d'Espases), usa la imatge de la baralla
-  if (card.suit === SUITS.ESPADAS && n === 7) {
-    return `
-      <div class="card-bastos-art card-bastos-img-container">
-        <img src="icons/7_espadas.png" alt="7 d'Espases (Manilla)" class="card-bastos-full-img" />
-      </div>
-    `;
-  }
-
-  // Si és el 7 d'Ors (Manilla d'Ors), usa la imatge de la baralla
-  if (card.suit === SUITS.OROS && n === 7) {
-    return `
-      <div class="card-bastos-art card-bastos-img-container">
-        <img src="icons/7_oros.png" alt="7 d'Ors (Manilla)" class="card-bastos-full-img" />
-      </div>
-    `;
-  }
-
-  if (n === 1) {
-    return `<div class="card-center-symbols single-symbol">${getSuitIconSVG(card.suit, 56)}</div>`;
-  }
-
-  if (n === 3) {
-    return `
-      <div class="card-layout-3">
-        <div class="layout-row row-top">
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 25)}</div>
-        </div>
-        <div class="layout-row row-bottom">
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 25)}</div>
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 25)}</div>
-        </div>
-      </div>
-    `;
-  }
-
-  if (n === 4) {
-    return `
-      <div class="card-layout-4">
-        <div class="layout-row row-top">
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 23)}</div>
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 23)}</div>
-        </div>
-        <div class="layout-row row-bottom">
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 23)}</div>
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 23)}</div>
-        </div>
-      </div>
-    `;
-  }
-
-  if (n === 5) {
-    return `
-      <div class="card-layout-5">
-        <div class="layout-row row-top">
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 22)}</div>
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 22)}</div>
-        </div>
-        <div class="layout-row row-center">
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 22)}</div>
-        </div>
-        <div class="layout-row row-bottom">
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 22)}</div>
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 22)}</div>
-        </div>
-      </div>
-    `;
-  }
-
-  if (n === 6) {
-    return `
-      <div class="card-layout-6">
-        <div class="layout-col col-left">
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 20)}</div>
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 20)}</div>
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 20)}</div>
-        </div>
-        <div class="layout-col col-right">
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 20)}</div>
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 20)}</div>
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 20)}</div>
-        </div>
-      </div>
-    `;
-  }
-
-  if (n === 7) {
-    return `
-      <div class="card-layout-7">
-        <div class="layout-row row-top">
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 19)}</div>
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 19)}</div>
-        </div>
-        <div class="layout-row row-center-3">
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 18)}</div>
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 18)}</div>
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 18)}</div>
-        </div>
-        <div class="layout-row row-bottom">
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 19)}</div>
-          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 19)}</div>
-        </div>
-      </div>
-    `;
-  }
-
-  return '';
+  // Totes les altres cartes d'Ors, Copes i Espases (3, 4, 5, 6, 7) usen la imatge oficial de la baralla
+  return `
+    <div class="card-bastos-art card-bastos-img-container">
+      <img src="icons/${n}_${card.suit}.png" alt="${card.name}" class="card-bastos-full-img" />
+    </div>
+  `;
 }
 
 /**
@@ -579,22 +478,19 @@ function renderCardHTML(card, options = {}) {
     ? `<span class="card-power-pill" title="Força al Truc: ${card.rank}/9">★ ${card.rank}</span>`
     : '';
 
-  const isFullImageCard = 
-    (card.number === 1 && (card.suit === SUITS.BASTOS || card.suit === SUITS.ESPADAS)) || 
-    (card.number === 3 && card.suit === SUITS.BASTOS) ||
-    (card.number === 7 && (card.suit === SUITS.ESPADAS || card.suit === SUITS.OROS));
-  const cornerTopHTML = isFullImageCard ? '' : `
-      <!-- Índex Superior Esquerre (estil net i fidel a la foto de la baralla) -->
+  const hasCornerOverlays = (card.suit === SUITS.BASTOS && card.number !== 1 && card.number !== 3);
+  const cornerTopHTML = hasCornerOverlays ? `
+      <!-- Índex Superior Esquerre -->
       <div class="card-corner corner-top">
         <span class="card-corner-number">${card.number}</span>
       </div>
-  `;
-  const cornerBottomHTML = isFullImageCard ? '' : `
-      <!-- Índex Inferior Dret (invertit com a la foto) -->
+  ` : '';
+  const cornerBottomHTML = hasCornerOverlays ? `
+      <!-- Índex Inferior Dret (invertit) -->
       <div class="card-corner corner-bottom">
         <span class="card-corner-number">${card.number}</span>
       </div>
-  `;
+  ` : '';
 
   return `
     <div class="card card-front suit-${card.suit} ${isPlayable ? 'playable' : ''}" 
