@@ -344,18 +344,8 @@ function renderBastosCardSymbols(n) {
 
   if (n === 3) {
     return `
-      <div class="card-bastos-art">
-        <svg viewBox="0 0 68 98" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
-          ${defs}
-          <g transform="translate(34, 49) scale(1.15, 1.2)">
-            <use href="#club-red" transform="rotate(0)"/>
-            <use href="#club-green" transform="rotate(32)"/>
-            <use href="#club-gold" transform="rotate(-32)"/>
-            <ellipse cx="0" cy="0" rx="6.5" ry="3.5" fill="none" stroke="url(#ribbonGrad)" stroke-width="2.6"/>
-            <path d="M-6 0 C-10 -2 -10 4 -7 7 C-5 9 -2 3 -4 1 Z" fill="url(#ribbonGrad)" stroke="#0369a1" stroke-width="0.5"/>
-            <path d="M6 0 C10 -2 10 4 7 7 C5 9 2 3 4 1 Z" fill="url(#ribbonGrad)" stroke="#0369a1" stroke-width="0.5"/>
-          </g>
-        </svg>
+      <div class="card-bastos-art card-bastos-img-container">
+        <img src="icons/3_bastos.png" alt="3 de Bastos" class="card-bastos-full-img" />
       </div>
     `;
   }
@@ -571,7 +561,7 @@ function renderCardHTML(card, options = {}) {
     ? `<span class="card-power-pill" title="Força al Truc: ${card.rank}/9">★ ${card.rank}</span>`
     : '';
 
-  const isFullImageCard = (card.number === 1 && (card.suit === SUITS.BASTOS || card.suit === SUITS.ESPADAS));
+  const isFullImageCard = (card.number === 1 && (card.suit === SUITS.BASTOS || card.suit === SUITS.ESPADAS)) || (card.number === 3 && card.suit === SUITS.BASTOS);
   const cornerTopHTML = isFullImageCard ? '' : `
       <!-- Índex Superior Esquerre (estil net i fidel a la foto de la baralla) -->
       <div class="card-corner corner-top">
