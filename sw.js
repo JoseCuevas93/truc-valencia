@@ -1,5 +1,5 @@
-// Service Worker per al joc de Truc Valencià - v18 (Network-First)
-const CACHE_NAME = 'truc-valencia-v18';
+// Service Worker per al joc de Truc Valencià - v19 (Network-First)
+const CACHE_NAME = 'truc-valencia-v19';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

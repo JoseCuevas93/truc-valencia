@@ -262,10 +262,203 @@ function getSuitIconSVG(suit, size = 28) {
 }
 
 /**
+ * Renderitza la distribució autèntica dels Bastos segons la baralla espanyola tradicional Fournier
+ */
+function renderBastosCardSymbols(n) {
+  const defs = `
+    <defs>
+      <linearGradient id="bastoGold" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#fef08a"/>
+        <stop offset="35%" stop-color="#f59e0b"/>
+        <stop offset="70%" stop-color="#d97706"/>
+        <stop offset="100%" stop-color="#78350f"/>
+      </linearGradient>
+      <linearGradient id="bastoGreen" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#bbf7d0"/>
+        <stop offset="35%" stop-color="#22c55e"/>
+        <stop offset="70%" stop-color="#16a34a"/>
+        <stop offset="100%" stop-color="#14532d"/>
+      </linearGradient>
+      <linearGradient id="bastoRed" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#fed7aa"/>
+        <stop offset="35%" stop-color="#f97316"/>
+        <stop offset="70%" stop-color="#ea580c"/>
+        <stop offset="100%" stop-color="#7c2d12"/>
+      </linearGradient>
+      <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#86efac"/>
+        <stop offset="60%" stop-color="#16a34a"/>
+        <stop offset="100%" stop-color="#052e16"/>
+      </linearGradient>
+      <linearGradient id="ribbonGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#7dd3fc"/>
+        <stop offset="50%" stop-color="#0284c7"/>
+        <stop offset="100%" stop-color="#0369a1"/>
+      </linearGradient>
+
+      <!-- Model de bastó daurat/groc -->
+      <g id="club-gold">
+        <path d="M-3 -8 C-8 -11 -7 -4 -2 -3 Z" fill="url(#leafGrad)" stroke="#052e16" stroke-width="0.6"/>
+        <path d="M3 -3 C8 -7 8 0 2 2 Z" fill="url(#leafGrad)" stroke="#052e16" stroke-width="0.6"/>
+        <path d="M-2 5 C-7 2 -6 8 -1 8 Z" fill="url(#leafGrad)" stroke="#052e16" stroke-width="0.6"/>
+        <path d="M-2.2 15 L-2.8 12 C-2.2 7 -3.2 2 -2.5 -4 C-4 -8 -3.5 -13 0 -15 C3.5 -13 4 -8 2.5 -4 C3.2 2 2.2 7 2.8 12 L2.2 15 Z" 
+              fill="url(#bastoGold)" stroke="#451a03" stroke-width="0.9" stroke-linejoin="round"/>
+        <circle cx="-1.5" cy="-6" r="1.2" fill="#78350f"/>
+        <circle cx="1.5" cy="1" r="1.3" fill="#78350f"/>
+        <circle cx="-1.2" cy="7" r="1.2" fill="#78350f"/>
+      </g>
+
+      <!-- Model de bastó verd -->
+      <g id="club-green">
+        <path d="M-3 -8 C-8 -11 -7 -4 -2 -3 Z" fill="url(#leafGrad)" stroke="#052e16" stroke-width="0.6"/>
+        <path d="M3 -3 C8 -7 8 0 2 2 Z" fill="url(#leafGrad)" stroke="#052e16" stroke-width="0.6"/>
+        <path d="M-2 5 C-7 2 -6 8 -1 8 Z" fill="url(#leafGrad)" stroke="#052e16" stroke-width="0.6"/>
+        <path d="M-2.2 15 L-2.8 12 C-2.2 7 -3.2 2 -2.5 -4 C-4 -8 -3.5 -13 0 -15 C3.5 -13 4 -8 2.5 -4 C3.2 2 2.2 7 2.8 12 L2.2 15 Z" 
+              fill="url(#bastoGreen)" stroke="#052e16" stroke-width="0.9" stroke-linejoin="round"/>
+        <circle cx="-1.5" cy="-6" r="1.2" fill="#14532d"/>
+        <circle cx="1.5" cy="1" r="1.3" fill="#14532d"/>
+        <circle cx="-1.2" cy="7" r="1.2" fill="#14532d"/>
+      </g>
+
+      <!-- Model de bastó taronja/roig -->
+      <g id="club-red">
+        <path d="M-3 -8 C-8 -11 -7 -4 -2 -3 Z" fill="url(#leafGrad)" stroke="#052e16" stroke-width="0.6"/>
+        <path d="M3 -3 C8 -7 8 0 2 2 Z" fill="url(#leafGrad)" stroke="#052e16" stroke-width="0.6"/>
+        <path d="M-2 5 C-7 2 -6 8 -1 8 Z" fill="url(#leafGrad)" stroke="#052e16" stroke-width="0.6"/>
+        <path d="M-2.2 15 L-2.8 12 C-2.2 7 -3.2 2 -2.5 -4 C-4 -8 -3.5 -13 0 -15 C3.5 -13 4 -8 2.5 -4 C3.2 2 2.2 7 2.8 12 L2.2 15 Z" 
+              fill="url(#bastoRed)" stroke="#431407" stroke-width="0.9" stroke-linejoin="round"/>
+        <circle cx="-1.5" cy="-6" r="1.2" fill="#7c2d12"/>
+        <circle cx="1.5" cy="1" r="1.3" fill="#7c2d12"/>
+        <circle cx="-1.2" cy="7" r="1.2" fill="#7c2d12"/>
+      </g>
+    </defs>
+  `;
+
+  if (n === 1) {
+    return `
+      <div class="card-bastos-art">
+        <svg viewBox="0 0 68 98" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+          ${defs}
+          <g transform="translate(34, 49) rotate(-16) scale(1.65, 1.75)">
+            <path d="M-4 -10 C-11 -15 -9 -4 -3 -3 Z" fill="url(#leafGrad)" stroke="#052e16" stroke-width="0.5"/>
+            <path d="M4 -5 C11 -10 11 0 3 3 Z" fill="url(#leafGrad)" stroke="#052e16" stroke-width="0.5"/>
+            <path d="M-4 3 C-11 0 -9 9 -2 8 Z" fill="url(#leafGrad)" stroke="#052e16" stroke-width="0.5"/>
+            <path d="M3 10 C10 8 9 16 2 14 Z" fill="url(#leafGrad)" stroke="#052e16" stroke-width="0.5"/>
+            <path d="M-2.5 16 L-3.5 12 C-3 6 -4 1 -3.5 -5 C-5.5 -10 -5 -16 0 -17 C5 -16 5.5 -10 3.5 -5 C4 1 3 6 3.5 12 L2.5 16 Z" 
+                  fill="url(#bastoGold)" stroke="#451a03" stroke-width="0.9" stroke-linejoin="round"/>
+            <ellipse cx="0" cy="-14" rx="4" ry="1.5" fill="#fef08a" stroke="#78350f" stroke-width="0.6"/>
+            <circle cx="-2" cy="-7" r="1.5" fill="#78350f"/>
+            <circle cx="2" cy="0" r="1.6" fill="#78350f"/>
+            <circle cx="-1.8" cy="7" r="1.5" fill="#78350f"/>
+            <path d="M-3 -3 Q0 -1 3 -3" stroke="#ea580c" stroke-width="1.2" fill="none"/>
+            <path d="M-2.5 5 Q0 7 2.5 5" stroke="#ea580c" stroke-width="1.2" fill="none"/>
+          </g>
+        </svg>
+      </div>
+    `;
+  }
+
+  if (n === 3) {
+    return `
+      <div class="card-bastos-art">
+        <svg viewBox="0 0 68 98" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+          ${defs}
+          <g transform="translate(34, 49) scale(1.15, 1.2)">
+            <use href="#club-red" transform="rotate(0)"/>
+            <use href="#club-green" transform="rotate(32)"/>
+            <use href="#club-gold" transform="rotate(-32)"/>
+            <ellipse cx="0" cy="0" rx="6.5" ry="3.5" fill="none" stroke="url(#ribbonGrad)" stroke-width="2.6"/>
+            <path d="M-6 0 C-10 -2 -10 4 -7 7 C-5 9 -2 3 -4 1 Z" fill="url(#ribbonGrad)" stroke="#0369a1" stroke-width="0.5"/>
+            <path d="M6 0 C10 -2 10 4 7 7 C5 9 2 3 4 1 Z" fill="url(#ribbonGrad)" stroke="#0369a1" stroke-width="0.5"/>
+          </g>
+        </svg>
+      </div>
+    `;
+  }
+
+  if (n === 4) {
+    return `
+      <div class="card-bastos-art">
+        <svg viewBox="0 0 68 98" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+          ${defs}
+          <g transform="translate(34, 49) scale(1.05, 1.05)">
+            <use href="#club-green" transform="translate(-13, -22) rotate(34)"/>
+            <use href="#club-red" transform="translate(13, -22) rotate(-34)"/>
+            <use href="#club-red" transform="translate(-13, 22) rotate(146)"/>
+            <use href="#club-green" transform="translate(13, 22) rotate(-146)"/>
+          </g>
+        </svg>
+      </div>
+    `;
+  }
+
+  if (n === 5) {
+    return `
+      <div class="card-bastos-art">
+        <svg viewBox="0 0 68 98" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+          ${defs}
+          <g transform="translate(34, 49) scale(1.05, 1.05)">
+            <use href="#club-green" transform="translate(-13, -22) rotate(34)"/>
+            <use href="#club-red" transform="translate(13, -22) rotate(-34)"/>
+            <use href="#club-gold" transform="translate(0, 0) rotate(90) scale(1.1, 1.1)"/>
+            <use href="#club-red" transform="translate(-13, 22) rotate(146)"/>
+            <use href="#club-green" transform="translate(13, 22) rotate(-146)"/>
+          </g>
+        </svg>
+      </div>
+    `;
+  }
+
+  if (n === 6) {
+    return `
+      <div class="card-bastos-art">
+        <svg viewBox="0 0 68 98" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+          ${defs}
+          <g transform="translate(34, 49) scale(0.9, 0.95)">
+            <use href="#club-red" transform="translate(-16, -21)"/>
+            <use href="#club-green" transform="translate(0, -21)"/>
+            <use href="#club-red" transform="translate(16, -21)"/>
+            <use href="#club-green" transform="translate(-16, 21)"/>
+            <use href="#club-red" transform="translate(0, 21)"/>
+            <use href="#club-green" transform="translate(16, 21)"/>
+          </g>
+        </svg>
+      </div>
+    `;
+  }
+
+  if (n === 7) {
+    return `
+      <div class="card-bastos-art">
+        <svg viewBox="0 0 68 98" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+          ${defs}
+          <g transform="translate(34, 49) scale(0.85, 0.92)">
+            <use href="#club-red" transform="translate(-16, -23)"/>
+            <use href="#club-green" transform="translate(0, -23)"/>
+            <use href="#club-red" transform="translate(16, -23)"/>
+            <use href="#club-gold" transform="translate(0, 0) rotate(90) scale(1.15, 1.15)"/>
+            <use href="#club-green" transform="translate(-16, 23)"/>
+            <use href="#club-red" transform="translate(0, 23)"/>
+            <use href="#club-green" transform="translate(16, 23)"/>
+          </g>
+        </svg>
+      </div>
+    `;
+  }
+
+  return '';
+}
+
+/**
  * Renderitza la disposició interna dels símbols segons el nombre de la carta (seguint fidelment la foto de la baralla espanyola)
  */
 function renderCardSymbols(card) {
   const n = card.number;
+
+  // Si és del pal de Bastos, usa el renderitzador dedicat tradicional de Bastos
+  if (card.suit === SUITS.BASTOS) {
+    return renderBastosCardSymbols(n);
+  }
 
   if (n === 1) {
     return `<div class="card-center-symbols single-symbol">${getSuitIconSVG(card.suit, 56)}</div>`;
