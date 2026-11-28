@@ -81,41 +81,57 @@ function getSuitIconSVG(suit, size = 28) {
       return `
         <svg width="${size}" height="${size}" viewBox="0 0 100 100" class="suit-svg suit-oros-svg">
           <defs>
-            <radialGradient id="oroGold" cx="45%" cy="38%" r="62%">
-              <stop offset="0%" stop-color="#fff9cc"/>
-              <stop offset="25%" stop-color="#fcd34d"/>
-              <stop offset="65%" stop-color="#d97706"/>
-              <stop offset="100%" stop-color="#78350f"/>
-            </radialGradient>
-            <radialGradient id="oroCenter" cx="40%" cy="38%" r="55%">
-              <stop offset="0%" stop-color="#fffde6"/>
-              <stop offset="50%" stop-color="#fbbf24"/>
+            <radialGradient id="oroCoinBg" cx="42%" cy="38%" r="65%">
+              <stop offset="0%" stop-color="#fff8cc"/>
+              <stop offset="30%" stop-color="#fcd34d"/>
+              <stop offset="70%" stop-color="#eab308"/>
               <stop offset="100%" stop-color="#b45309"/>
             </radialGradient>
           </defs>
           <!-- Vora exterior d'or gravat -->
-          <circle cx="50" cy="50" r="46" fill="url(#oroGold)" stroke="#451a03" stroke-width="2.5"/>
-          <!-- Perles decoratives de la baralla espanyola -->
-          <circle cx="50" cy="50" r="40" fill="none" stroke="#78350f" stroke-width="2" stroke-dasharray="3.5 2.5"/>
-          <circle cx="50" cy="50" r="35" fill="url(#oroGold)" stroke="#451a03" stroke-width="1.5"/>
-          <!-- Raigs del Sol de la Baralla Espanyola (ondulats i rectes) -->
-          <g stroke="#78350f" stroke-width="1.4" fill="#fbbf24">
-            <path d="M50 14 Q53 23 50 32 Q47 23 50 14 Z" fill="#fffbeb"/>
-            <path d="M50 86 Q53 77 50 68 Q47 77 50 86 Z" fill="#fffbeb"/>
-            <path d="M14 50 Q23 53 32 50 Q23 47 14 50 Z" fill="#fffbeb"/>
-            <path d="M86 50 Q77 53 68 50 Q77 47 86 50 Z" fill="#fffbeb"/>
-            <path d="M24 24 Q33 30 36 36 Q29 33 24 24 Z" fill="#fde68a"/>
-            <path d="M76 24 Q67 30 64 36 Q71 33 76 24 Z" fill="#fde68a"/>
-            <path d="M24 76 Q33 70 36 64 Q29 67 24 76 Z" fill="#fde68a"/>
-            <path d="M76 76 Q67 70 64 64 Q71 67 76 76 Z" fill="#fde68a"/>
+          <circle cx="50" cy="50" r="47" fill="url(#oroCoinBg)" stroke="#1a1a1a" stroke-width="2.2"/>
+          <!-- Aro de perles / punts clàssic de la baralla espanyola tradicional -->
+          <circle cx="50" cy="50" r="42.5" fill="none" stroke="#78350f" stroke-width="2.6" stroke-dasharray="3.4 2.6"/>
+          <!-- Línia circular interior que emmarca el bust -->
+          <circle cx="50" cy="50" r="37.5" fill="none" stroke="#1a1a1a" stroke-width="1.6"/>
+          
+          <!-- Busto romà laureat de perfil (mirant a l'esquerra com a la baralla tradicional) -->
+          <g id="roman-bust">
+            <!-- Manto / coll roig carmesí a la base -->
+            <path d="M34 81 C38 75 42 74 53 74 C62 74 68 76 71 82 C65 85 53 87 40 86 Z" fill="#b91c1c" stroke="#1a1a1a" stroke-width="1.8"/>
+            <path d="M36 82 C44 77 56 77 69 82" stroke="#fef08a" stroke-width="1.4" fill="none"/>
+            
+            <!-- Coll i mandíbula -->
+            <path d="M43 60 L44 74 C48 75 56 75 60 74 L60 62" fill="#ffd700" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"/>
+            
+            <!-- Cap i perfil facial clàssic mirant a l'esquerra -->
+            <path d="M48 27 C44 28 42 32 41 36 C40 37 40 38 39 39 L35 48 L39 49 C37 51 36 53 38 54 C39 55 42 55 42 56 C40 58 41 60 44 60 C48 60 52 57 54 53 C59 51 62 45 61 38 C60 30 55 26 48 27 Z" 
+                  fill="#fef08a" stroke="#1a1a1a" stroke-width="1.8" stroke-linejoin="round"/>
+            
+            <!-- Cabell clàssic ondulat amb monyo / cinta darrere -->
+            <path d="M48 26 C53 26 59 30 60 36 C62 43 59 49 57 52 C56 55 58 59 62 61 C64 62 63 65 60 66 C57 66 55 63 54 59 C52 57 48 58 45 57 C50 54 51 48 51 46 C52 41 50 34 46 32 C48 30 50 28 48 26 Z" 
+                  fill="#d97706" stroke="#1a1a1a" stroke-width="1.6"/>
+            <!-- Monyo posterior amb llaç -->
+            <ellipse cx="62" cy="46" rx="4" ry="6" fill="#b45309" stroke="#1a1a1a" stroke-width="1.5"/>
+            <path d="M60 52 C61 56 63 58 65 62" stroke="#1a1a1a" stroke-width="1.6" fill="none"/>
+
+            <!-- Corona de llorer clàssica sobre el front -->
+            <g stroke="#1a1a1a" stroke-width="1.2" fill="#15803d">
+              <path d="M43 32 Q46 29 48 33 Q45 35 43 32 Z" fill="#22c55e"/>
+              <path d="M46 31 Q50 27 52 32 Q48 34 46 31 Z" fill="#16a34a"/>
+              <path d="M50 30 Q54 27 55 32 Q52 34 50 30 Z" fill="#22c55e"/>
+              <path d="M53 31 Q57 29 58 34 Q54 35 53 31 Z" fill="#16a34a"/>
+              <!-- Tija de la corona -->
+              <path d="M42 34 Q50 32 58 35" stroke="#14532d" stroke-width="1.4" fill="none"/>
+            </g>
+
+            <!-- Ull de perfil, cella i orella -->
+            <path d="M43 40 Q45 39 47 41" stroke="#1a1a1a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+            <ellipse cx="44.5" cy="43" rx="1.5" ry="1.2" fill="#1a1a1a"/>
+            <path d="M51 45 C52 43 54 44 54 47 C54 50 52 51 50 51" stroke="#1a1a1a" stroke-width="1.4" fill="none"/>
+            <!-- Boca i comissura -->
+            <path d="M39 52 Q42 53 44 52" stroke="#1a1a1a" stroke-width="1.4" fill="none"/>
           </g>
-          <!-- Medalló rostre / sol central -->
-          <circle cx="50" cy="50" r="16" fill="url(#oroCenter)" stroke="#542605" stroke-width="2"/>
-          <circle cx="50" cy="50" r="8" fill="#fff" opacity="0.45"/>
-          <!-- Ulls, nas i somriure del Sol -->
-          <path d="M43 47 Q45 44 47 47 M53 47 Q55 44 57 47" stroke="#451a03" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-          <path d="M50 48 L50 53 L47.5 53" stroke="#451a03" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-          <path d="M44.5 56 Q50 60 55.5 56" stroke="#451a03" stroke-width="1.8" fill="none" stroke-linecap="round"/>
         </svg>
       `;
 
@@ -246,23 +262,100 @@ function getSuitIconSVG(suit, size = 28) {
 }
 
 /**
- * Renderitza la disposició interna dels símbols segons el nombre de la carta
+ * Renderitza la disposició interna dels símbols segons el nombre de la carta (seguint fidelment la foto de la baralla espanyola)
  */
 function renderCardSymbols(card) {
   const n = card.number;
 
   if (n === 1) {
-    return `<div class="card-center-symbols single-symbol">${getSuitIconSVG(card.suit, 62)}</div>`;
+    return `<div class="card-center-symbols single-symbol">${getSuitIconSVG(card.suit, 56)}</div>`;
   }
 
-  // Mida proporcionada per a que les columnes queden perfectament enquadrades
-  const iconSize = (n >= 6) ? 19 : (n >= 4 ? 22 : 25);
-  let html = `<div class="card-center-grid count-${n}">`;
-  for (let i = 0; i < n; i++) {
-    html += `<div class="grid-icon">${getSuitIconSVG(card.suit, iconSize)}</div>`;
+  if (n === 3) {
+    return `
+      <div class="card-layout-3">
+        <div class="layout-row row-top">
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 25)}</div>
+        </div>
+        <div class="layout-row row-bottom">
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 25)}</div>
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 25)}</div>
+        </div>
+      </div>
+    `;
   }
-  html += `</div>`;
-  return html;
+
+  if (n === 4) {
+    return `
+      <div class="card-layout-4">
+        <div class="layout-row row-top">
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 23)}</div>
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 23)}</div>
+        </div>
+        <div class="layout-row row-bottom">
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 23)}</div>
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 23)}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (n === 5) {
+    return `
+      <div class="card-layout-5">
+        <div class="layout-row row-top">
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 22)}</div>
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 22)}</div>
+        </div>
+        <div class="layout-row row-center">
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 22)}</div>
+        </div>
+        <div class="layout-row row-bottom">
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 22)}</div>
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 22)}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (n === 6) {
+    return `
+      <div class="card-layout-6">
+        <div class="layout-col col-left">
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 20)}</div>
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 20)}</div>
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 20)}</div>
+        </div>
+        <div class="layout-col col-right">
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 20)}</div>
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 20)}</div>
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 20)}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (n === 7) {
+    return `
+      <div class="card-layout-7">
+        <div class="layout-row row-top">
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 19)}</div>
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 19)}</div>
+        </div>
+        <div class="layout-row row-center-3">
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 18)}</div>
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 18)}</div>
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 18)}</div>
+        </div>
+        <div class="layout-row row-bottom">
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 19)}</div>
+          <div class="card-symbol-item">${getSuitIconSVG(card.suit, 19)}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  return '';
 }
 
 /**
@@ -299,28 +392,23 @@ function renderCardHTML(card, options = {}) {
          data-suit="${card.suit}"
          data-number="${card.number}">
       
-      <!-- Orla interior de la baralla espanyola tradicional -->
-      <div class="card-inner-frame"></div>
-
-      <!-- Índex Superior Esquerre -->
+      <!-- Índex Superior Esquerre (estil net i fidel a la foto de la baralla) -->
       <div class="card-corner corner-top">
         <span class="card-corner-number">${card.number}</span>
-        ${getSuitIconSVG(card.suit, 15)}
       </div>
 
       <!-- Badge especial si és La Major, El Bast o Manilla -->
       ${specialBadge}
 
-      <!-- Símbols centrals -->
+      <!-- Símbols centrals organitzats segons el nombre -->
       ${renderCardSymbols(card)}
 
       <!-- Força/Jerarquia per facilitar el joc -->
       ${hierarchyBadge}
 
-      <!-- Índex Inferior Dret (invertit) -->
+      <!-- Índex Inferior Dret (invertit com a la foto) -->
       <div class="card-corner corner-bottom">
         <span class="card-corner-number">${card.number}</span>
-        ${getSuitIconSVG(card.suit, 15)}
       </div>
     </div>
   `;
