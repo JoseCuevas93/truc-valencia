@@ -444,6 +444,15 @@ function renderCardSymbols(card) {
     return renderBastosCardSymbols(n);
   }
 
+  // Si és l'As d'Espases (La Major), usa la imatge d'alta resolució Fournier oficial
+  if (card.suit === SUITS.ESPADAS && n === 1) {
+    return `
+      <div class="card-bastos-art card-bastos-img-container">
+        <img src="icons/as_espadas.jpg" alt="As d'Espases (La Major)" class="card-bastos-full-img" />
+      </div>
+    `;
+  }
+
   if (n === 1) {
     return `<div class="card-center-symbols single-symbol">${getSuitIconSVG(card.suit, 56)}</div>`;
   }
@@ -562,14 +571,14 @@ function renderCardHTML(card, options = {}) {
     ? `<span class="card-power-pill" title="Força al Truc: ${card.rank}/9">★ ${card.rank}</span>`
     : '';
 
-  const isAsBastos = (card.suit === SUITS.BASTOS && card.number === 1);
-  const cornerTopHTML = isAsBastos ? '' : `
+  const isFullImageCard = (card.number === 1 && (card.suit === SUITS.BASTOS || card.suit === SUITS.ESPADAS));
+  const cornerTopHTML = isFullImageCard ? '' : `
       <!-- Índex Superior Esquerre (estil net i fidel a la foto de la baralla) -->
       <div class="card-corner corner-top">
         <span class="card-corner-number">${card.number}</span>
       </div>
   `;
-  const cornerBottomHTML = isAsBastos ? '' : `
+  const cornerBottomHTML = isFullImageCard ? '' : `
       <!-- Índex Inferior Dret (invertit com a la foto) -->
       <div class="card-corner corner-bottom">
         <span class="card-corner-number">${card.number}</span>
@@ -585,14 +594,8 @@ function renderCardHTML(card, options = {}) {
       
       ${cornerTopHTML}
 
-      <!-- Badge especial si és La Major, El Bast o Manilla -->
-      ${specialBadge}
-
       <!-- Símbols centrals organitzats segons el nombre -->
       ${renderCardSymbols(card)}
-
-      <!-- Força/Jerarquia per facilitar el joc -->
-      ${hierarchyBadge}
 
       ${cornerBottomHTML}
     </div>

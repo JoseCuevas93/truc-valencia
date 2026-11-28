@@ -1128,33 +1128,11 @@ html, body {
 }
 
 .card-ribbon {
-  position: absolute;
-  top: 12px;
-  right: -24px;
-  transform: rotate(45deg);
-  background: var(--gold-dark);
-  color: #fff;
-  font-size: 0.42rem;
-  font-weight: 900;
-  padding: 2px 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-  letter-spacing: 0.5px;
-  z-index: 5;
+  display: none !important;
 }
 
 .card-power-pill {
-  position: absolute;
-  bottom: 2px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(20, 20, 20, 0.90);
-  color: var(--gold-accent);
-  font-size: 0.52rem;
-  font-weight: 800;
-  padding: 1px 4px;
-  border-radius: 5px;
-  border: 0.5px solid var(--gold-dark);
-  z-index: 6;
+  display: none !important;
 }
 
 .suit-oros .card-corner-number { color: #111; }
