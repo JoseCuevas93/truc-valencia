@@ -1911,3 +1911,166 @@ html, body {
   font-size: 0.72rem;
   color: #aaa;
 }
+
+/* ============================================================
+   7. DESPLEGABLE DE SENYES I EMOTICONOS ONLINE
+   ============================================================ */
+.player-info-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  z-index: 95;
+}
+
+.signals-dropdown-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.signals-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: linear-gradient(180deg, rgba(245, 197, 24, 0.24) 0%, rgba(180, 130, 15, 0.22) 100%);
+  border: 1.5px solid var(--gold-accent);
+  color: #fff6cc;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 16px;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  user-select: none;
+}
+
+.signals-toggle-btn:hover {
+  background: linear-gradient(180deg, rgba(245, 197, 24, 0.38) 0%, rgba(180, 130, 15, 0.34) 100%);
+  box-shadow: 0 4px 12px rgba(245, 197, 24, 0.35);
+}
+
+.signals-toggle-btn:active {
+  transform: scale(0.95);
+}
+
+.signals-toggle-btn.open .signals-caret {
+  transform: rotate(180deg);
+}
+
+.signals-caret {
+  display: inline-block;
+  font-size: 0.7rem;
+  transition: transform 0.18s ease;
+}
+
+.signals-dropdown-menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  width: 268px;
+  max-width: 88vw;
+  background: rgba(13, 30, 20, 0.97);
+  border: 2px solid var(--gold-accent);
+  border-radius: 14px;
+  padding: 8px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.78), 0 0 14px rgba(245, 197, 24, 0.2);
+  backdrop-filter: blur(8px);
+  z-index: 300;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  animation: popIn 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.signals-dropdown-menu.open {
+  display: flex;
+}
+
+.signals-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 6px;
+  border-bottom: 1px solid rgba(245, 197, 24, 0.25);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--gold-accent);
+}
+
+.signals-public-tag {
+  font-size: 0.62rem;
+  font-weight: 700;
+  background: rgba(231, 76, 60, 0.22);
+  color: #ffb8b0;
+  border: 1px solid rgba(231, 76, 60, 0.45);
+  padding: 1px 6px;
+  border-radius: 10px;
+}
+
+.signals-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.signal-emoji-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
+  padding: 5px 2px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+  color: #fff;
+}
+
+.signal-emoji-btn:hover {
+  background: rgba(245, 197, 24, 0.22);
+  border-color: var(--gold-accent);
+  transform: translateY(-1px);
+}
+
+.signal-emoji-btn:active {
+  transform: scale(0.9);
+}
+
+.signal-emoji-icon {
+  font-size: 1.45rem;
+  line-height: 1.15;
+}
+
+.signal-emoji-label {
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: #ddd;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+/* Bafarada especial per a senyes d'emoticonos (visible per a tots els participants) */
+.speech-bubble.emoji-signal-bubble {
+  background: radial-gradient(circle at 30% 25%, #fffdf0 0%, #fff4c2 100%);
+  border: 2.5px solid var(--gold-accent);
+  padding: 6px 14px;
+  border-radius: 22px;
+  font-size: 2.1rem;
+  line-height: 1.1;
+  min-width: 58px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 14px rgba(245, 197, 24, 0.55);
+  animation: signalPopWiggle 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  z-index: 120;
+}
+
+@keyframes signalPopWiggle {
+  0% { transform: scale(0.35) rotate(-10deg); opacity: 0; }
+  55% { transform: scale(1.18) rotate(6deg); opacity: 1; }
+  80% { transform: scale(0.95) rotate(-3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}

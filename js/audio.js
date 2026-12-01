@@ -217,6 +217,36 @@ class TrucAudio {
     }
   }
 
+  // So suau quan arriba o s'envia una senya / emoticono online
+  playSignalPop() {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+
+    this.vibrate(12);
+
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, t);
+      osc.frequency.exponentialRampToValueAtTime(880, t + 0.09);
+
+      gain.gain.setValueAtTime(0.09, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(t);
+      osc.stop(t + 0.11);
+    } catch (e) {
+      console.warn('Audio error:', e);
+    }
+  }
+
   // Suport de vibració hàptica per a dispositius mòbils
   vibrate(pattern) {
     if (!this.vibrationEnabled) return;

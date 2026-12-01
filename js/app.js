@@ -10,6 +10,7 @@ class TrucApp {
     this.showHierarchy = true;
     this.isAiThinking = false;
     this.speechTimeouts = {};
+    this.lastSignalTime = 0;
 
     this.initDOM();
     this.bindEvents();
@@ -114,6 +115,11 @@ class TrucApp {
     this.modalSettings = document.getElementById('modal-settings');
     this.modalGameOver = document.getElementById('modal-gameover');
 
+    // Desplegable de senyes i emoticonos (sols versió online)
+    this.elSignalsWrapper = document.getElementById('online-signals-wrapper');
+    this.btnToggleSignals = document.getElementById('btn-toggle-signals');
+    this.elSignalsMenu = document.getElementById('signals-dropdown-menu');
+
     // Multijugador en Xarxa Local (Hotspot)
     this.isMultiplayer = false;
     this.mySeat = 0;
@@ -123,11 +129,13 @@ class TrucApp {
   bindEvents() {
     // Selector inicial de modalitat (1v1 o 2v2)
     document.getElementById('btn-choose-1v1').addEventListener('click', () => {
+      this.isMultiplayer = false;
       this.closeModal(this.modalWelcome);
       this.setupMode('1v1');
     });
 
     document.getElementById('btn-choose-2v2').addEventListener('click', () => {
+      this.isMultiplayer = false;
       this.closeModal(this.modalWelcome);
       this.setupMode('2v2');
     });
@@ -139,7 +147,7 @@ class TrucApp {
         this.closeModal(this.modalWelcome);
         this.setupMode('2v2');
         this.multiplayer.openLobbyModal();
-        this.multiplayer.hostCreateRoom('2v2', 'Tu (Amfitrió)');
+        this.multiplayer.hostCreateRoom('2v2', 'Tú (Anfitrión)');
       });
     }
 
@@ -167,10 +175,10 @@ class TrucApp {
 
     if (btnConfirmJoin && inputName) {
       btnConfirmJoin.onclick = () => {
-        const pName = inputName.value.trim() || 'Amic';
+        const pName = inputName.value.trim() || 'Amigo';
         const rCode = (inputRoomCode ? inputRoomCode.value.trim().toUpperCase() : '') || 'TRUC';
         if (!rCode) {
-          alert('Has d\'introduir el codi de la sala!');
+          alert('¡Tienes que introducir el código de la sala!');
           if (inputRoomCode) inputRoomCode.focus();
           return;
         }
@@ -277,6 +285,34 @@ class TrucApp {
       this.showHierarchy = e.target.checked;
       this.renderPlayerCards();
     });
+
+    // Desplegable de senyes / emoticonos (versió online)
+    if (this.btnToggleSignals && this.elSignalsMenu) {
+      this.btnToggleSignals.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = !this.elSignalsMenu.classList.contains('open');
+        this.elSignalsMenu.classList.toggle('open', willOpen);
+        this.btnToggleSignals.classList.toggle('open', willOpen);
+        this.btnToggleSignals.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+
+      this.elSignalsMenu.querySelectorAll('.signal-emoji-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const emoji = btn.getAttribute('data-emoji');
+          this.closeSignalsMenu();
+          if (emoji) {
+            this.handlePlayerSendSignal(emoji);
+          }
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (this.elSignalsWrapper && !this.elSignalsWrapper.contains(e.target)) {
+          this.closeSignalsMenu();
+        }
+      });
+    }
   }
 
   setupMode(mode) {
@@ -319,7 +355,68 @@ class TrucApp {
     }
 
     document.getElementById('setting-mode-select').value = mode;
+    this.updateOnlineSignalsVisibility();
     this.startNewGame();
+  }
+
+  closeSignalsMenu() {
+    if (this.elSignalsMenu) this.elSignalsMenu.classList.remove('open');
+    if (this.btnToggleSignals) {
+      this.btnToggleSignals.classList.remove('open');
+      this.btnToggleSignals.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  updateOnlineSignalsVisibility() {
+    if (!this.elSignalsWrapper) return;
+    if (this.isMultiplayer) {
+      this.elSignalsWrapper.style.display = 'inline-flex';
+    } else {
+      this.elSignalsWrapper.style.display = 'none';
+      this.closeSignalsMenu();
+    }
+  }
+
+  handlePlayerSendSignal(emoji) {
+    if (!this.isMultiplayer || !this.multiplayer) return;
+    const now = Date.now();
+    if (now - this.lastSignalTime < 400) return;
+    this.lastSignalTime = now;
+
+    const myIdx = this.multiplayer.mySeat || 0;
+    this.showEmojiSignal(myIdx, emoji);
+    this.multiplayer.emitMyEmojiSignal(emoji);
+  }
+
+  getPlayerBubbleElement(playerIdx) {
+    const rel = this.getRelativePlayerIndex(playerIdx);
+    if (this.engine.mode === '2v2') {
+      if (rel === 1) return this.bubbleSqRight || this.elBubbleP1; // dreta
+      if (rel === 2) return this.bubbleSqTop || this.elBubbleP1;   // dalt
+      if (rel === 3) return this.bubbleSqLeft || this.elBubbleP1;  // esquerra
+      return this.elBubbleP1;
+    }
+    return rel === 0 ? this.elBubbleP1 : this.elBubbleTop;
+  }
+
+  showEmojiSignal(playerIdx, emoji) {
+    const el = this.getPlayerBubbleElement(playerIdx);
+    if (!el) return;
+
+    el.classList.add('emoji-signal-bubble');
+    el.textContent = emoji;
+    // Reinicia animació si ja estava oberta
+    el.style.display = 'none';
+    void el.offsetWidth;
+    el.style.display = 'block';
+
+    trucAudio.playSignalPop();
+
+    if (this.speechTimeouts[playerIdx]) clearTimeout(this.speechTimeouts[playerIdx]);
+    this.speechTimeouts[playerIdx] = setTimeout(() => {
+      el.style.display = 'none';
+      el.classList.remove('emoji-signal-bubble');
+    }, 3000);
   }
 
   openModal(modal) {
@@ -341,19 +438,13 @@ class TrucApp {
   }
 
   showSpeech(playerIdx, text) {
-    const rel = this.getRelativePlayerIndex(playerIdx);
-    let el = this.elBubbleP1;
-    if (this.engine.mode === '2v2') {
-      if (rel === 1) el = this.bubbleSqRight || this.elBubbleP1; // dreta
-      else if (rel === 2) el = this.bubbleSqTop || this.elBubbleP1; // dalt
-      else if (rel === 3) el = this.bubbleSqLeft || this.elBubbleP1; // esquerra
-      else el = this.elBubbleP1;
-    } else {
-      el = rel === 0 ? this.elBubbleP1 : this.elBubbleTop;
-    }
-
+    const el = this.getPlayerBubbleElement(playerIdx);
     if (!el) return;
+
+    el.classList.remove('emoji-signal-bubble');
     el.textContent = text;
+    el.style.display = 'none';
+    void el.offsetWidth;
     el.style.display = 'block';
 
     if (this.speechTimeouts[playerIdx]) clearTimeout(this.speechTimeouts[playerIdx]);
@@ -787,6 +878,7 @@ class TrucApp {
   }
 
   updateActionButtons() {
+    this.updateOnlineSignalsVisibility();
     const h = this.engine.currentHand;
     if (!h || h.isFinished) {
       this.elStandardDock.style.display = 'none';

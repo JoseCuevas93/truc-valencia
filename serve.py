@@ -112,17 +112,17 @@ class Room:
         self.lock = threading.Lock()
         self.started = False
         
-        # Cadires predeterminades
+        # Sillas predeterminadas
         if mode == '2v2':
             self.seats = [
-                {"id": 0, "name": "Tu (Amfitrió)", "isBot": False, "connected": False, "ws": None, "avatar": "🧑‍🌾", "role": "Amfitrió"},
+                {"id": 0, "name": "Tú (Anfitrión)", "isBot": False, "connected": False, "ws": None, "avatar": "🧑‍🌾", "role": "Anfitrión"},
                 {"id": 1, "name": "Batiste", "isBot": True, "connected": True, "ws": None, "avatar": "🧔", "role": "Rival"},
-                {"id": 2, "name": "Pepet", "isBot": True, "connected": True, "ws": None, "avatar": "🧑‍🌾", "role": "Company"},
+                {"id": 2, "name": "Pepet", "isBot": True, "connected": True, "ws": None, "avatar": "🧑‍🌾", "role": "Compañero"},
                 {"id": 3, "name": "Vicent", "isBot": True, "connected": True, "ws": None, "avatar": "👴", "role": "Rival"},
             ]
         else:
             self.seats = [
-                {"id": 0, "name": "Tu (Amfitrió)", "isBot": False, "connected": False, "ws": None, "avatar": "🧑‍🌾", "role": "Amfitrió"},
+                {"id": 0, "name": "Tú (Anfitrión)", "isBot": False, "connected": False, "ws": None, "avatar": "🧑‍🌾", "role": "Anfitrión"},
                 {"id": 1, "name": "Vicent", "isBot": True, "connected": True, "ws": None, "avatar": "👴", "role": "Rival"},
             ]
 
@@ -233,14 +233,14 @@ def handle_websocket(sock, client_addr):
                     if not current_room:
                         sock.sendall(ws_encode_frame(json.dumps({
                             "type": "error",
-                            "message": f"La sala #{code} no existeix o l'amfitrió s'ha desconnectat."
+                            "message": f"La sala #{code} no existe o el anfitrión se ha desconectado."
                         })))
                         continue
 
                     if current_room.started:
                         sock.sendall(ws_encode_frame(json.dumps({
                             "type": "error",
-                            "message": f"La partida a la sala #{code} ja ha començat!"
+                            "message": f"¡La partida en la sala #{code} ya ha empezado!"
                         })))
                         continue
 
@@ -278,12 +278,12 @@ def handle_websocket(sock, client_addr):
                         current_room.broadcast({
                             "type": "lobby_update",
                             "roomInfo": current_room.get_info(),
-                            "msg": f"{name} s'ha assegut a la cadira {assigned_seat + 1}!"
+                            "msg": f"¡{name} se ha sentado en la silla {assigned_seat + 1}!"
                         }, exclude_ws=sock)
                     else:
                         sock.sendall(ws_encode_frame(json.dumps({
                             "type": "error",
-                            "message": "La sala ja està plena!"
+                            "message": "¡La sala ya está llena!"
                         })))
 
                 # 3. Canviar Bot / Humà a una cadira (sols amfitrió)
@@ -296,7 +296,7 @@ def handle_websocket(sock, client_addr):
                             if 1 <= seat_idx < len(current_room.seats):
                                 s = current_room.seats[seat_idx]
                                 s["isBot"] = is_bot
-                                s["name"] = bot_name if is_bot else "Esperant amic..."
+                                s["name"] = bot_name if is_bot else "Esperando amigo..."
                                 s["connected"] = is_bot
                                 if is_bot:
                                     s["ws"] = None

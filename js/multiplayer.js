@@ -109,12 +109,12 @@ class TrucMultiplayer {
 
     this.ws.onclose = () => {
       this.isConnected = false;
-      this.showLobbyStatus('Connexió perduda amb el servidor local.', 'error');
+      this.showLobbyStatus('Conexión perdida con el servidor.', 'error');
     };
 
     this.ws.onerror = (err) => {
       console.error('WebSocket Error:', err);
-      this.showLobbyStatus('Error de connexió al servidor local.', 'error');
+      this.showLobbyStatus('Error de conexión con el servidor.', 'error');
     };
   }
 
@@ -136,7 +136,7 @@ class TrucMultiplayer {
 
   // --- ACCIONS DE L'AMFITRIÓ ---
 
-  async hostCreateRoom(mode = '2v2', hostName = 'Tu (Amfitrió)') {
+  async hostCreateRoom(mode = '2v2', hostName = 'Tú (Anfitrión)') {
     this.gameStarted = false;
     this.roomCode = this.generateRoomCode();
     this.mode = mode;
@@ -171,7 +171,7 @@ class TrucMultiplayer {
       type: 'create_room',
       room: this.roomCode,
       mode: newMode,
-      name: 'Tu (Amfitrió)'
+      name: 'Tú (Anfitrión)'
     });
   }
 
@@ -199,11 +199,11 @@ class TrucMultiplayer {
     container.innerHTML = '';
 
     const choices = (mode === '2v2') ? [
-      { seat: 2, title: "Company de l'Amfitrió", desc: "Cadira 3 (Dalt) • Jugues amb l'Amfitrió", avatar: "🧑‍🌾", badge: "💚 Equip Nostre", recommended: true },
-      { seat: 1, title: "Rival 1", desc: "Cadira 2 (Dreta) • Equip contrari", avatar: "🧔", badge: "⚔️ Equip Rival" },
-      { seat: 3, title: "Rival 2", desc: "Cadira 4 (Esquerra) • Equip contrari", avatar: "👴", badge: "⚔️ Equip Rival" },
+      { seat: 2, title: "Compañero del Anfitrión", desc: "Silla 3 (Arriba) • Juegas con el Anfitrión", avatar: "🧑‍🌾", badge: "💚 Nuestro Equipo", recommended: true },
+      { seat: 1, title: "Rival 1", desc: "Silla 2 (Derecha) • Equipo contrario", avatar: "🧔", badge: "⚔️ Equipo Rival" },
+      { seat: 3, title: "Rival 2", desc: "Silla 4 (Izquierda) • Equipo contrario", avatar: "👴", badge: "⚔️ Equipo Rival" },
     ] : [
-      { seat: 1, title: "Rival Mà a Mà", desc: "Cadira 2 • Enfront de l'Amfitrió", avatar: "👴", badge: "⚔️ Rival", recommended: true }
+      { seat: 1, title: "Rival Mano a Mano", desc: "Silla 2 • Frente al Anfitrión", avatar: "👴", badge: "⚔️ Rival", recommended: true }
     ];
 
     this.selectedJoinSeat = choices[0].seat;
@@ -256,6 +256,9 @@ class TrucMultiplayer {
       this.ws = null;
     }
     this.app.isMultiplayer = false;
+    if (this.app.updateOnlineSignalsVisibility) {
+      this.app.updateOnlineSignalsVisibility();
+    }
     if (this.modalLobby) this.modalLobby.classList.remove('active');
     if (this.modalJoin) this.modalJoin.classList.remove('active');
     if (this.app.modalWelcome) this.app.modalWelcome.classList.add('active');
@@ -300,7 +303,7 @@ class TrucMultiplayer {
         break;
 
       case 'player_disconnected':
-        this.showLobbyStatus(`Un jugador de la cadira ${msg.seat + 1} s'ha desconnectat.`, 'warn');
+        this.showLobbyStatus(`Un jugador de la silla ${msg.seat + 1} se ha desconectado.`, 'warn');
         if (msg.roomInfo) {
           this.seats = msg.roomInfo.seats;
           this.renderLobbyUI(msg.roomInfo);
@@ -308,7 +311,7 @@ class TrucMultiplayer {
         break;
 
       case 'error':
-        alert(msg.message || 'Error a la sala');
+        alert(msg.message || 'Error en la sala');
         this.disconnectAndClose();
         break;
     }
@@ -328,12 +331,12 @@ class TrucMultiplayer {
 
       if (!this.seats || this.seats.length === 0) {
         const defaultSeats = this.mode === '2v2' ? [
-          { id: 0, name: 'Tu (Amfitrió)', isBot: false, connected: true, avatar: '🧑‍🌾', role: 'Amfitrió' },
+          { id: 0, name: 'Tú (Anfitrión)', isBot: false, connected: true, avatar: '🧑‍🌾', role: 'Anfitrión' },
           { id: 1, name: 'Batiste', isBot: true, connected: true, avatar: '🧔', role: 'Rival' },
-          { id: 2, name: 'Pepet', isBot: true, connected: true, avatar: '🧑‍🌾', role: 'Company' },
+          { id: 2, name: 'Pepet', isBot: true, connected: true, avatar: '🧑‍🌾', role: 'Compañero' },
           { id: 3, name: 'Vicent', isBot: true, connected: true, avatar: '👴', role: 'Rival' },
         ] : [
-          { id: 0, name: 'Tu (Amfitrió)', isBot: false, connected: true, avatar: '🧑‍🌾', role: 'Amfitrió' },
+          { id: 0, name: 'Tú (Anfitrión)', isBot: false, connected: true, avatar: '🧑‍🌾', role: 'Anfitrión' },
           { id: 1, name: 'Vicent', isBot: true, connected: true, avatar: '👴', role: 'Rival' },
         ];
         this.renderLobbyUI({ room: this.roomCode, mode: this.mode, seats: defaultSeats });
@@ -390,20 +393,20 @@ class TrucMultiplayer {
 
         let statusText = '';
         if (seat.isBot) statusText = '🤖 Bot IA';
-        else if (seat.connected) statusText = isMySeat ? '👑 Tu (Amfitrió)' : '📱 Convidat';
-        else statusText = '⏳ Esperant amic...';
+        else if (seat.connected) statusText = isMySeat ? '👑 Tú (Anfitrión)' : '📱 Invitado';
+        else statusText = '⏳ Esperando amigo...';
 
         let botToggleBtn = '';
         if (this.isHost && idx !== 0) {
           if (seat.isBot) {
-            botToggleBtn = `<button class="btn-toggle-bot remove-bot" data-seat="${idx}">✕ Buidar</button>`;
+            botToggleBtn = `<button class="btn-toggle-bot remove-bot" data-seat="${idx}">✕ Vaciar</button>`;
           } else if (!seat.connected) {
             botToggleBtn = `<button class="btn-toggle-bot add-bot" data-seat="${idx}" data-name="${defaultBotNames[idx]}">+ Bot ${defaultBotNames[idx]}</button>`;
           }
         }
 
         card.innerHTML = `
-          <div class="seat-badge-idx">Cadira ${idx + 1} (${seat.role || ''})</div>
+          <div class="seat-badge-idx">Silla ${idx + 1} (${seat.role || ''})</div>
           <div class="seat-avatar">${seat.avatar || '👤'}</div>
           <div class="seat-name">${seat.name}</div>
           <div class="seat-status-pill ${seat.isBot ? 'is-bot' : (seat.connected ? 'is-connected' : 'is-empty')}">${statusText}</div>
@@ -426,7 +429,7 @@ class TrucMultiplayer {
         this.lobbySeatsContainer.querySelectorAll('.btn-toggle-bot.remove-bot').forEach(btn => {
           btn.addEventListener('click', (e) => {
             const sIdx = parseInt(e.target.getAttribute('data-seat'), 10);
-            this.toggleBot(sIdx, false, 'Esperant amic...');
+            this.toggleBot(sIdx, false, 'Esperando amigo...');
           });
         });
       }
@@ -439,7 +442,7 @@ class TrucMultiplayer {
         // Comprova si totes les cadires estan plenes (per humans o bots)
         const allReady = roomInfo.seats.every(s => s.isBot || s.connected);
         this.btnStartMpGame.disabled = !allReady;
-        this.btnStartMpGame.textContent = allReady ? '▶ COMENÇAR PARTIDA' : 'Esperant jugadors o bots...';
+        this.btnStartMpGame.textContent = allReady ? '▶ EMPEZAR PARTIDA' : 'Esperando jugadores o bots...';
       } else {
         this.btnStartMpGame.style.display = 'none';
       }
@@ -464,6 +467,9 @@ class TrucMultiplayer {
     this.app.setupMode(this.mode);
     this.app.isMultiplayer = true;
     this.app.mySeat = this.mySeat;
+    if (this.app.updateOnlineSignalsVisibility) {
+      this.app.updateOnlineSignalsVisibility();
+    }
 
     // Actualitza noms i avatars a la taula segons la perspectiva d'este mòbil
     this.updateTablePerspective();
@@ -485,7 +491,21 @@ class TrucMultiplayer {
 
   updateTablePerspective() {
     const is2v2 = this.mode === '2v2';
-    if (!is2v2) return;
+    const nameBottom = document.querySelector('#p1-area .player-name');
+    const avBottom = document.querySelector('#p1-area .player-avatar');
+    const myName = this.seats[this.mySeat] ? this.seats[this.mySeat].name : 'Tu';
+
+    if (!is2v2) {
+      const oppSeat = (this.mySeat + 1) % 2;
+      const oppInfo = this.seats[oppSeat] || { name: 'Rival', avatar: '👴' };
+      if (nameBottom) nameBottom.textContent = `${myName} (Tu)`;
+      if (avBottom && this.seats[this.mySeat] && this.seats[this.mySeat].avatar) {
+        avBottom.textContent = this.seats[this.mySeat].avatar;
+      }
+      if (this.app.elNameTop) this.app.elNameTop.textContent = oppInfo.name || 'Rival';
+      if (this.app.elAvatarTop && oppInfo.avatar) this.app.elAvatarTop.textContent = oppInfo.avatar;
+      return;
+    }
 
     // Slots relatius a la pantalla:
     // rel 0 -> Baix (Jo)
@@ -502,14 +522,11 @@ class TrucMultiplayer {
     const nameTop = document.querySelector('#box-square-top .player-name');
     const nameLeft = document.querySelector('#box-square-left .player-name');
     const nameRight = document.querySelector('#box-square-right .player-name');
-    const nameBottom = document.querySelector('#p1-area .player-name');
 
     const avTop = document.querySelector('#box-square-top .player-avatar');
     const avLeft = document.querySelector('#box-square-left .player-avatar');
     const avRight = document.querySelector('#box-square-right .player-avatar');
-    const avBottom = document.querySelector('#p1-area .player-avatar');
 
-    const myName = this.seats[this.mySeat] ? this.seats[this.mySeat].name : 'Tu';
     if (nameBottom) nameBottom.textContent = `${myName} (Tu)`;
     if (nameTop) nameTop.textContent = names[2] || 'Pepet';
     if (nameRight) nameRight.textContent = names[1] || 'Batiste';
@@ -778,6 +795,15 @@ class TrucMultiplayer {
       this.app.showSpeech(event.player, event.text);
       return;
     }
+
+    // 4. Senyes / Emoticonos online (visibles per a tots els participants)
+    if (event.action === 'emoji_signal') {
+      const sender = (event.player !== undefined) ? event.player : fromSeat;
+      if (event.emoji) {
+        this.app.showEmojiSignal(sender, event.emoji);
+      }
+      return;
+    }
   }
 
   // Emet la meua acció al servidor / amfitrió
@@ -852,6 +878,18 @@ class TrucMultiplayer {
         action: 'envit_responded',
         player: this.mySeat,
         accepted: accepted
+      }
+    });
+  }
+
+  emitMyEmojiSignal(emoji) {
+    this.send({
+      type: 'game_event',
+      target: 'all',
+      event: {
+        action: 'emoji_signal',
+        player: this.mySeat,
+        emoji: emoji
       }
     });
   }
