@@ -10,6 +10,9 @@ class TrucApp {
     this.showHierarchy = true;
     this.isAiThinking = false;
     this.speechTimeouts = {};
+    this.gameTimeouts = [];
+    this.sessionToken = 0;
+    this.hasChosenMode = false;
     this.lastSignalTime = 0;
 
     this.initDOM();
@@ -17,7 +20,46 @@ class TrucApp {
 
     // Pre-inicialitza el tauler i obre el modal de benvinguda a l'inici
     this.setupMode('1v1');
+    this.clearAllGameTimers();
     this.openModal(this.modalWelcome);
+  }
+
+  scheduleGameTimeout(fn, delay) {
+    const token = this.sessionToken;
+    const id = setTimeout(() => {
+      this.gameTimeouts = this.gameTimeouts.filter(t => t !== id);
+      if (this.sessionToken !== token) return;
+      fn();
+    }, delay);
+    this.gameTimeouts.push(id);
+    return id;
+  }
+
+  clearAllGameTimers() {
+    this.sessionToken++;
+    this.gameTimeouts.forEach(id => clearTimeout(id));
+    this.gameTimeouts = [];
+    this.isAiThinking = false;
+  }
+
+  clearAllSpeechBubbles() {
+    Object.keys(this.speechTimeouts).forEach(k => clearTimeout(this.speechTimeouts[k]));
+    this.speechTimeouts = {};
+    [this.elBubbleP1, this.elBubbleTop, this.bubbleSqTop, this.bubbleSqLeft, this.bubbleSqRight].forEach(el => {
+      if (el) {
+        el.style.display = 'none';
+        el.classList.remove('emoji-signal-bubble');
+      }
+    });
+  }
+
+  getRivalName1v1(short = false) {
+    if (this.isMultiplayer && this.multiplayer && this.multiplayer.seats) {
+      const oppSeat = ((this.multiplayer.mySeat || 0) + 1) % 2;
+      const opp = this.multiplayer.seats[oppSeat];
+      if (opp && opp.name) return opp.name;
+    }
+    return short ? 'Vicent' : 'Tio Vicent';
   }
 
   initDOM() {
@@ -110,6 +152,7 @@ class TrucApp {
 
     // Modals
     this.modalWelcome = document.getElementById('modal-welcome-mode');
+    this.btnCloseWelcome = document.getElementById('btn-close-welcome');
     this.modalCoffee = document.getElementById('modal-coffee');
     this.modalRules = document.getElementById('modal-rules');
     this.modalSettings = document.getElementById('modal-settings');
@@ -129,13 +172,15 @@ class TrucApp {
   bindEvents() {
     // Selector inicial de modalitat (1v1 o 2v2)
     document.getElementById('btn-choose-1v1').addEventListener('click', () => {
-      this.isMultiplayer = false;
+      this.leaveOnlineIfConnected();
+      this.hasChosenMode = true;
       this.closeModal(this.modalWelcome);
       this.setupMode('1v1');
     });
 
     document.getElementById('btn-choose-2v2').addEventListener('click', () => {
-      this.isMultiplayer = false;
+      this.leaveOnlineIfConnected();
+      this.hasChosenMode = true;
       this.closeModal(this.modalWelcome);
       this.setupMode('2v2');
     });
@@ -144,10 +189,38 @@ class TrucApp {
     const btnMp = document.getElementById('btn-choose-multiplayer');
     if (btnMp) {
       btnMp.addEventListener('click', () => {
+        this.leaveOnlineIfConnected();
+        this.hasChosenMode = true;
         this.closeModal(this.modalWelcome);
         this.setupMode('2v2');
+        this.clearAllGameTimers();
         this.multiplayer.openLobbyModal();
         this.multiplayer.hostCreateRoom('2v2', 'Tú (Anfitrión)');
+      });
+    }
+
+    // Botons per a eixir del mode actual i canviar a un altre mode
+    const btnSwitchMode = document.getElementById('btn-switch-mode');
+    const btnBrandMenu = document.getElementById('btn-brand-menu');
+    const btnSettingsSwitch = document.getElementById('btn-settings-switch-mode');
+    const btnGameOverMenu = document.getElementById('btn-gameover-menu');
+
+    if (btnSwitchMode) {
+      btnSwitchMode.addEventListener('click', () => this.openModeSwitchMenu());
+    }
+    if (btnBrandMenu) {
+      btnBrandMenu.addEventListener('click', () => this.openModeSwitchMenu());
+    }
+    if (btnSettingsSwitch) {
+      btnSettingsSwitch.addEventListener('click', () => {
+        this.closeModal(this.modalSettings);
+        this.openModeSwitchMenu();
+      });
+    }
+    if (btnGameOverMenu) {
+      btnGameOverMenu.addEventListener('click', () => {
+        this.closeModal(this.modalGameOver);
+        this.openModeSwitchMenu(true);
       });
     }
 
@@ -161,6 +234,8 @@ class TrucApp {
 
     if (btnJoinRoomChoice) {
       btnJoinRoomChoice.addEventListener('click', () => {
+        this.leaveOnlineIfConnected();
+        this.clearAllGameTimers();
         this.closeModal(this.modalWelcome);
         if (modalJoin) {
           modalJoin.classList.add('active');
@@ -265,6 +340,15 @@ class TrucApp {
 
     // Configuració
     document.getElementById('setting-mode-select').addEventListener('change', (e) => {
+      if (this.isMultiplayer) {
+        const ok = confirm('¿Quieres salir de la partida online para cambiar de modo?');
+        if (!ok) {
+          e.target.value = this.engine.mode;
+          return;
+        }
+        this.leaveOnlineIfConnected();
+      }
+      this.hasChosenMode = true;
       this.setupMode(e.target.value);
     });
 
@@ -315,9 +399,73 @@ class TrucApp {
     }
   }
 
+  leaveOnlineIfConnected() {
+    if (this.multiplayer) {
+      this.multiplayer.gameStarted = false;
+      if (this.multiplayer.ws) {
+        try { this.multiplayer.ws.onclose = null; } catch (e) {}
+        try { this.multiplayer.ws.close(); } catch (e) {}
+        this.multiplayer.ws = null;
+      }
+      this.multiplayer.isConnected = false;
+      this.multiplayer.isHost = false;
+      this.multiplayer.mySeat = 0;
+      if (this.multiplayer.modalLobby) this.multiplayer.modalLobby.classList.remove('active');
+      if (this.multiplayer.modalJoin) this.multiplayer.modalJoin.classList.remove('active');
+    }
+    this.isMultiplayer = false;
+    this.mySeat = 0;
+    this.updateOnlineSignalsVisibility();
+  }
+
+  openModeSwitchMenu(skipConfirm = false) {
+    if (!skipConfirm && this.isMultiplayer && this.multiplayer && this.multiplayer.isConnected) {
+      const ok = confirm('¿Seguro que quieres salir de la partida online para cambiar de modo?');
+      if (!ok) return;
+      this.leaveOnlineIfConnected();
+      this.clearAllGameTimers();
+      this.clearAllSpeechBubbles();
+    }
+
+    this.closeSignalsMenu();
+    if (this.modalCoffee) this.closeModal(this.modalCoffee);
+    if (this.modalRules) this.closeModal(this.modalRules);
+    if (this.modalSettings) this.closeModal(this.modalSettings);
+    if (this.modalGameOver) this.closeModal(this.modalGameOver);
+
+    if (this.btnCloseWelcome) {
+      // Mostra la X per a tornar a la partida actual si no s'ha desconnectat d'online
+      this.btnCloseWelcome.style.display = (this.hasChosenMode && !skipConfirm) ? 'flex' : 'none';
+    }
+    this.openModal(this.modalWelcome);
+  }
+
   setupMode(mode) {
+    this.clearAllGameTimers();
+    this.clearAllSpeechBubbles();
     this.engine.setMode(mode);
-    this.elModeBadge.textContent = mode.toUpperCase();
+    this.elModeBadge.textContent = this.isMultiplayer ? `${mode.toUpperCase()} 🌐` : mode.toUpperCase();
+
+    // Restaura noms i avatars offline per defecte quan no és online
+    if (!this.isMultiplayer) {
+      const p1Name = document.querySelector('#p1-area .player-name');
+      const p1Av = document.querySelector('#p1-area .player-avatar');
+      if (p1Name) p1Name.textContent = 'Tu';
+      if (p1Av) p1Av.textContent = '🤠';
+
+      const topName = document.querySelector('#box-square-top .player-name');
+      const topAv = document.querySelector('#box-square-top .player-avatar');
+      const leftName = document.querySelector('#box-square-left .player-name');
+      const leftAv = document.querySelector('#box-square-left .player-avatar');
+      const rightName = document.querySelector('#box-square-right .player-name');
+      const rightAv = document.querySelector('#box-square-right .player-avatar');
+      if (topName) topName.textContent = 'Pepet (Company)';
+      if (topAv) topAv.textContent = '🧑‍🌾';
+      if (leftName) leftName.textContent = 'Vicent';
+      if (leftAv) leftAv.textContent = '👴';
+      if (rightName) rightName.textContent = 'Batiste';
+      if (rightAv) rightAv.textContent = '🧔';
+    }
 
     if (mode === '2v2') {
       this.elLabelTeam1.textContent = 'Nosaltres';
@@ -340,9 +488,9 @@ class TrucApp {
       ];
     } else {
       this.elLabelTeam1.textContent = 'Tu';
-      this.elLabelTeam2.textContent = 'Vicent';
+      this.elLabelTeam2.textContent = this.getRivalName1v1(true);
       this.elAvatarTop.textContent = '👴';
-      this.elNameTop.textContent = 'Tio Vicent';
+      this.elNameTop.textContent = this.getRivalName1v1(false);
       if (this.topPlayersRow1v1) this.topPlayersRow1v1.style.display = 'flex';
       if (this.containerTricks1v1) this.containerTricks1v1.style.display = 'flex';
       if (this.table2v2Square) this.table2v2Square.style.display = 'none';
@@ -655,8 +803,9 @@ class TrucApp {
     // Actualitza la xuleta / recordatori de les pedretes guanyades en l'última mà
     const summary = this.engine.lastHandSummary;
     const is2v2 = this.engine.mode === '2v2';
+    const myIdx = (this.isMultiplayer && this.multiplayer) ? this.multiplayer.mySeat : 0;
     const label1 = is2v2 ? 'Nos.' : 'Tu';
-    const label2 = is2v2 ? 'Ells' : 'Vicent';
+    const label2 = is2v2 ? 'Ells' : this.getRivalName1v1(true);
 
     if (this.remTeam1Label) this.remTeam1Label.textContent = label1;
     if (this.remTeam2Label) this.remTeam2Label.textContent = label2;
@@ -714,7 +863,7 @@ class TrucApp {
 
     const h = this.engine.currentHand;
     if (h) {
-      this.elValEnvitHint.textContent = h.envit.playerPoints[0];
+      this.elValEnvitHint.textContent = h.envit.playerPoints[myIdx] !== undefined ? h.envit.playerPoints[myIdx] : h.envit.playerPoints[0];
     }
 
     this.renderCoffeeBoard();
@@ -1275,7 +1424,7 @@ class TrucApp {
 
     this.showSpeech(myIdx, "Me'n vaig al barall...");
     const pts = h.truc.level === 1 ? 1 : h.truc.level;
-    this.engine.addPoints(oppTeam, pts, 'Rivals guanyen per barall');
+    this.engine.addPoints(oppTeam, pts, this.engine.mode === '1v1' ? 'El rival guanya per barall' : 'Rivals guanyen per barall');
     h.isFinished = true;
     h.handWinnerTeam = oppTeam;
     this.engine.recordHandFinishedSummary();
@@ -1300,7 +1449,7 @@ class TrucApp {
 
   scheduleAiTurn(botIdx, delay = 1000) {
     this.isAiThinking = true;
-    setTimeout(() => {
+    this.scheduleGameTimeout(() => {
       this.runAiTurn(botIdx);
       this.isAiThinking = false;
     }, delay);
@@ -1780,7 +1929,7 @@ class TrucApp {
           badge.textContent = 'Tu';
           badge.className = 'trick-result-badge win-team1';
         } else if (trick.winnerTeam === 'team2') {
-          badge.textContent = 'Vicent';
+          badge.textContent = this.getRivalName1v1(true);
           badge.className = 'trick-result-badge win-team2';
         } else {
           badge.textContent = 'Empardada';
@@ -1846,7 +1995,7 @@ class TrucApp {
   // Desempat automàtic mirant l'última carta de cada jugador
   autoResolveThirdTrickTieBreak(delayMs = 1500) {
     this.isAiThinking = true;
-    setTimeout(() => {
+    this.scheduleGameTimeout(() => {
       const h = this.engine.currentHand;
       if (!h || h.isFinished) return;
 
@@ -1920,7 +2069,7 @@ class TrucApp {
             badge2.textContent = 'Tu';
             badge2.className = 'trick-result-badge win-team1';
           } else if (winTeam === 'team2') {
-            badge2.textContent = 'Vicent';
+            badge2.textContent = this.getRivalName1v1(true);
             badge2.className = 'trick-result-badge win-team2';
           } else {
             badge2.textContent = 'Empardada (Mà)';
@@ -1929,7 +2078,7 @@ class TrucApp {
         }
       }
 
-      setTimeout(() => {
+      this.scheduleGameTimeout(() => {
         this.isAiThinking = false;
         trucAudio.playScoreClink();
         this.updateScoreboard();
@@ -1942,6 +2091,10 @@ class TrucApp {
   handleHandFinished() {
     const h = this.engine.currentHand;
     const winnerTeam = h.handWinnerTeam;
+    const is1v1 = this.engine.mode === '1v1';
+    const myIdx = (this.isMultiplayer && this.multiplayer) ? this.multiplayer.mySeat : 0;
+    const myTeam = TrucEngine.getPlayerTeam(myIdx);
+    const oppIdx = (myIdx + 1) % this.engine.playerCount;
 
     // 1. Si s'havia acceptat l'Envit a la 1a basa, es resol i es canta ARA al final de les 3 mans
     const hadAcceptedEnvit = h.envit.state === 'accepted' || h.envit.isResolved;
@@ -1952,25 +2105,31 @@ class TrucApp {
       }
       const p1 = h.envit.team1Points;
       const p2 = h.envit.team2Points;
+      const myEnvit = (myTeam === 'team1') ? p1 : p2;
+      const oppEnvit = (myTeam === 'team1') ? p2 : p1;
       const winTeam = h.envit.resolvedWinnerTeam;
 
       trucAudio.playScoreClink();
       this.updateScoreboard();
 
-      // Seqüència tradicional valenciana de comprovació de l'envit al final
-      this.showSpeech(1, `Tinc ${p2} d'envit`);
-      setTimeout(() => {
-        if (winTeam === 'team1') {
-          if (p1 === p2) {
-            this.showSpeech(0, `¡Empat a ${p1}, i la mà és nostra!`);
+      // Seqüència tradicional valenciana de comprovació de l'envit al final (singular en 1v1, plural en 2v2)
+      this.showSpeech(oppIdx, `Tinc ${oppEnvit} d'envit`);
+      this.scheduleGameTimeout(() => {
+        if (winTeam === myTeam) {
+          if (myEnvit === oppEnvit) {
+            this.showSpeech(myIdx, is1v1
+              ? `¡Empat a ${myEnvit}, i la mà és meua!`
+              : `¡Empat a ${myEnvit}, i la mà és nostra!`);
           } else {
-            this.showSpeech(0, `¡Els meus ${p1} són bons!`);
+            this.showSpeech(myIdx, `¡Els meus ${myEnvit} són bons!`);
           }
         } else {
-          if (p1 === p2) {
-            this.showSpeech(0, `Empat a ${p1}, però sou la mà`);
+          if (myEnvit === oppEnvit) {
+            this.showSpeech(myIdx, is1v1
+              ? `Empat a ${myEnvit}, però eres la mà`
+              : `Empat a ${myEnvit}, però sou la mà`);
           } else {
-            this.showSpeech(0, `Bons són (en tinc ${p1})`);
+            this.showSpeech(myIdx, `Bons són (en tinc ${myEnvit})`);
           }
         }
       }, 1000);
@@ -1979,19 +2138,19 @@ class TrucApp {
     // 2. Diàlegs i resolució del Truc (després de cantar l'envit si n'hi havia)
     const delayTruc = hadAcceptedEnvit ? 2300 : 300;
 
-    setTimeout(() => {
-      if (winnerTeam === 'team1') {
-        this.showSpeech(0, "¡Nostra la mà!");
+    this.scheduleGameTimeout(() => {
+      if (winnerTeam === myTeam) {
+        this.showSpeech(myIdx, is1v1 ? "¡Meua la mà!" : "¡Nostra la mà!");
         trucAudio.playVictory();
       } else {
-        this.showSpeech(1, "¡D'ells la mà!");
+        this.showSpeech(oppIdx, is1v1 ? "¡Meua la mà!" : "¡Nostra la mà!");
       }
 
       this.updateScoreboard();
       this.updateActionButtons();
 
       if (this.engine.gameOver) {
-        setTimeout(() => this.handleGameOver(), 1600);
+        this.scheduleGameTimeout(() => this.handleGameOver(), 1600);
         return;
       }
 
@@ -2000,7 +2159,7 @@ class TrucApp {
         return;
       }
 
-      setTimeout(() => {
+      this.scheduleGameTimeout(() => {
         this.engine.dealerIndex = (this.engine.dealerIndex + 1) % this.engine.playerCount;
         this.startHand();
       }, 2500);
@@ -2008,7 +2167,10 @@ class TrucApp {
   }
 
   handleGameOver() {
-    const isPlayerWinner = this.engine.matchWinner === 'team1';
+    const myIdx = (this.isMultiplayer && this.multiplayer) ? this.multiplayer.mySeat : 0;
+    const myTeam = TrucEngine.getPlayerTeam(myIdx);
+    const isPlayerWinner = this.engine.matchWinner === myTeam;
+    const is1v1 = this.engine.mode === '1v1';
     const modal = this.modalGameOver;
     const emoji = document.getElementById('gameover-emoji');
     const title = document.getElementById('gameover-title');
@@ -2018,16 +2180,29 @@ class TrucApp {
     if (isPlayerWinner) {
       trucAudio.playVictory();
       emoji.textContent = '🏆';
-      title.textContent = '¡HEU GUANYAT LA CAMA!';
-      subtitle.textContent = `Enhorabona! Heu completat les 12 a males i les 12 a bones fins als ${this.engine.targetScore} punts.`;
+      if (is1v1) {
+        title.textContent = '¡HAS GUANYAT LA CAMA!';
+        subtitle.textContent = `Enhorabona! Has completat les ${this.engine.targetScore} pedres i t'emportes la cama.`;
+      } else {
+        title.textContent = '¡HEU GUANYAT LA CAMA!';
+        subtitle.textContent = `Enhorabona! Heu completat les 12 a males i les 12 a bones fins als ${this.engine.targetScore} punts.`;
+      }
     } else {
       trucAudio.playDefeat();
       emoji.textContent = '👴';
-      title.textContent = 'HAN GUANYAT ELLS';
-      subtitle.textContent = `Els rivals han completat les 24 pedres esta vegada.`;
+      if (is1v1) {
+        const rivalName = this.getRivalName1v1(false);
+        title.textContent = `HA GUANYAT ${rivalName.toUpperCase()}`;
+        subtitle.textContent = `${rivalName} ha completat les ${this.engine.targetScore} pedres esta vegada.`;
+      } else {
+        title.textContent = 'HAN GUANYAT ELLS';
+        subtitle.textContent = `Els rivals han completat les ${this.engine.targetScore} pedres esta vegada.`;
+      }
     }
 
-    score.textContent = `${this.engine.scores.team1} - ${this.engine.scores.team2}`;
+    const myScore = (myTeam === 'team1') ? this.engine.scores.team1 : this.engine.scores.team2;
+    const oppScore = (myTeam === 'team1') ? this.engine.scores.team2 : this.engine.scores.team1;
+    score.textContent = `${myScore} - ${oppScore}`;
     this.openModal(modal);
   }
 }

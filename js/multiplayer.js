@@ -464,9 +464,10 @@ class TrucMultiplayer {
     if (this.modalLobby) this.modalLobby.classList.remove('active');
 
     // Configura mode a l'app
-    this.app.setupMode(this.mode);
     this.app.isMultiplayer = true;
     this.app.mySeat = this.mySeat;
+    this.app.hasChosenMode = true;
+    this.app.setupMode(this.mode);
     if (this.app.updateOnlineSignalsVisibility) {
       this.app.updateOnlineSignalsVisibility();
     }
@@ -503,6 +504,7 @@ class TrucMultiplayer {
         avBottom.textContent = this.seats[this.mySeat].avatar;
       }
       if (this.app.elNameTop) this.app.elNameTop.textContent = oppInfo.name || 'Rival';
+      if (this.app.elLabelTeam2) this.app.elLabelTeam2.textContent = oppInfo.name || 'Rival';
       if (this.app.elAvatarTop && oppInfo.avatar) this.app.elAvatarTop.textContent = oppInfo.avatar;
       return;
     }

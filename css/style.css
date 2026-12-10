@@ -382,12 +382,13 @@ html, body {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  max-width: 440px;
+  max-width: 460px;
   flex: 1;
   position: relative;
   margin: 0 auto;
   gap: 2px;
   z-index: 10;
+  box-sizing: border-box;
 }
 
 /* Fila Superior: Pepet (Company) */
@@ -399,20 +400,32 @@ html, body {
   width: 100%;
 }
 
-/* Fila Central: Vicent - Centre - Batiste */
+.square-row-top .player-name {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Fila Central: Esquerra - Centre - Dreta (simètric i sense retalls en mòbil/online) */
 .square-row-middle {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(70px, auto) minmax(0, 1fr);
   align-items: center;
   width: 100%;
-  padding: 0 2px;
-  gap: 4px;
+  max-width: 100%;
+  padding: 0;
+  gap: 3px;
+  box-sizing: border-box;
 }
 
 .square-side-cell {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .side-cell-left {
@@ -431,9 +444,45 @@ html, body {
   background: rgba(0, 0, 0, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 10px;
-  padding: 3px 6px;
-  min-width: 72px;
+  padding: 3px 5px;
+  min-width: 0;
   position: relative;
+  box-sizing: border-box;
+}
+
+.square-side-cell .square-player-box {
+  width: 66px;
+  max-width: 72px;
+  flex-shrink: 1;
+  padding: 3px 4px;
+}
+
+.square-side-cell .square-player-box .player-info-pill {
+  flex-direction: column;
+  gap: 1px;
+  padding: 2px 3px;
+  margin-bottom: 2px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.square-side-cell .square-player-box .player-avatar {
+  font-size: 0.92rem;
+  line-height: 1.05;
+}
+
+.square-side-cell .square-player-box .player-name {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  font-size: 0.64rem;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .square-player-box .mini-cards-stack {
@@ -448,8 +497,9 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex: 1;
-  min-width: 85px;
+  min-width: 0;
+  max-width: 112px;
+  width: 100%;
 }
 
 /* Fila Inferior: Carta del jugador (Tu) */
@@ -463,8 +513,9 @@ html, body {
 /* Barra de les 3 bases en 2v2 */
 .tricks-status-strip-2v2 {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
+  gap: 3px;
   width: 100%;
   margin-bottom: 2px;
 }
@@ -472,12 +523,12 @@ html, body {
 .trick-pill-2v2 {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   background: rgba(0, 0, 0, 0.45);
   border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 12px;
-  padding: 1px 6px;
-  font-size: 0.65rem;
+  border-radius: 10px;
+  padding: 1px 4px;
+  font-size: 0.58rem;
   transition: all 0.25s ease;
 }
 
@@ -519,8 +570,9 @@ html, body {
 
 /* Slots de cartes a la taula quadrada */
 .trick-slot.square-slot {
-  min-width: 50px;
-  height: 72px;
+  width: 52px;
+  min-width: 48px;
+  height: 74px;
   border-radius: 6px;
   background: rgba(0, 0, 0, 0.25);
   border: 1px dashed rgba(255, 255, 255, 0.25);
@@ -530,6 +582,12 @@ html, body {
   transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
   position: relative;
   padding: 0 2px;
+  flex-shrink: 0;
+}
+
+.trick-slot.square-slot .card {
+  width: 50px;
+  height: 72px;
 }
 
 .trick-slot.square-slot.filled {
@@ -609,9 +667,16 @@ html, body {
 }
 
 .square-side-cell .trick-slot.square-slot {
-  min-width: 52px;
-  min-height: 78px;
-  padding: 4px 0;
+  width: 48px;
+  min-width: 46px;
+  min-height: 72px;
+  height: auto;
+  padding: 2px 0;
+}
+
+.square-side-cell .trick-slot.square-slot .card {
+  width: 46px;
+  height: 68px;
 }
 
 .square-side-cell .card-wrapper-cluster {
@@ -713,8 +778,9 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-width: 85px;
-  padding: 2px 4px;
+  min-width: 0;
+  width: 100%;
+  padding: 2px 2px;
   text-align: center;
 }
 
@@ -853,13 +919,13 @@ html, body {
 }
 
 .speech-bubble.bubble-p3 {
-  top: 40%;
-  left: 95px;
+  top: -6px;
+  left: calc(100% + 6px);
 }
 
 .speech-bubble.bubble-p4 {
-  top: 40%;
-  right: 95px;
+  top: -6px;
+  right: calc(100% + 6px);
 }
 
 @keyframes popIn {
@@ -1535,6 +1601,25 @@ html, body {
   font-size: 1rem;
   color: #eee;
   margin-bottom: 16px;
+}
+
+@media (max-width: 420px) {
+  .table-play-area {
+    padding: 6px 4px;
+  }
+  .square-side-cell .square-player-box {
+    width: 60px;
+    max-width: 64px;
+    padding: 2px 3px;
+  }
+  .square-side-cell .trick-slot.square-slot {
+    width: 44px;
+    min-width: 42px;
+  }
+  .square-side-cell .trick-slot.square-slot .card {
+    width: 42px;
+    height: 62px;
+  }
 }
 
 @media (max-width: 360px) {

@@ -12,14 +12,14 @@
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="manifest.webmanifest">
   
-  <link rel="stylesheet" href="css/style.css?v=27">
+  <link rel="stylesheet" href="css/style.css?v=28">
   
   <!-- Neteja automàtica de memòria cau antiga -->
   <script>
     if ('caches' in window) {
       caches.keys().then(keys => {
         keys.forEach(key => {
-          if (key !== 'truc-valencia-v27') {
+          if (key !== 'truc-valencia-v28') {
             console.log('Purgant memòria cau antiga:', key);
             caches.delete(key);
           }
@@ -33,7 +33,7 @@
     
     <!-- BARRA SUPERIOR / HEADER -->
     <header class="game-header">
-      <div class="brand-title">
+      <div class="brand-title" id="btn-brand-menu" title="Cambiar de modo de juego" style="cursor: pointer;">
         <span>🃏 TRUC</span>
         <span class="badge-tag" id="mode-badge-tag">1v1</span>
       </div>
@@ -55,6 +55,7 @@
 
       <!-- Botons d'Acció Superior -->
       <div class="header-actions">
+        <button id="btn-switch-mode" class="icon-btn" title="Cambiar de modo / Menú principal" aria-label="Cambiar de modo">🏠</button>
         <button id="btn-coffee-toggle" class="icon-btn" title="Tablero de Granos de Café" aria-label="Café">☕</button>
         <button id="btn-rules" class="icon-btn" title="Instrucciones y Reglas" aria-label="Instrucciones">📖</button>
         <button id="btn-settings" class="icon-btn" title="Configuración" aria-label="Configuración">⚙️</button>
@@ -162,8 +163,8 @@
             <!-- ESQUERRA: Vicent i la seua carta davant d'ell -->
             <div class="square-side-cell side-cell-left">
               <div class="square-player-box player-box-left" id="box-square-left">
-                <div class="player-info-pill" style="padding: 2px 6px;">
-                  <span>👴</span>
+                <div class="player-info-pill">
+                  <span class="player-avatar">👴</span>
                   <span class="player-name">Vicent</span>
                   <span id="badge-mano-sq-left" class="mano-badge hidden">MÀ</span>
                 </div>
@@ -205,8 +206,8 @@
                 <div class="trick-slot square-slot" id="slot-2v2-right"></div>
               </div>
               <div class="square-player-box player-box-right" id="box-square-right">
-                <div class="player-info-pill" style="padding: 2px 6px;">
-                  <span>🧔</span>
+                <div class="player-info-pill">
+                  <span class="player-avatar">🧔</span>
                   <span class="player-name">Batiste</span>
                   <span id="badge-mano-sq-right" class="mano-badge hidden">MÀ</span>
                 </div>
@@ -367,6 +368,7 @@
       <div class="modal-content">
         <div class="modal-header">
           <div class="modal-title">🃏 Bienvenido al Truc Valencià</div>
+          <button id="btn-close-welcome" class="icon-btn close-modal" title="Volver a la partida actual" style="display: none;">&times;</button>
         </div>
         <div class="modal-body">
           <p style="text-align: center; color: #f1c40f; font-weight: 700; margin-bottom: 12px;">
@@ -573,6 +575,12 @@
             <label for="setting-hierarchy">Mostrar ayuda de fuerza (★ 1-9):</label>
             <input type="checkbox" id="setting-hierarchy" checked style="width: 20px; height: 20px;">
           </div>
+
+          <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.12);">
+            <button id="btn-settings-switch-mode" type="button" class="game-btn btn-dark" style="width: 100%; padding: 10px;">
+              🏠 Salir al Menú / Cambiar de Modo
+            </button>
+          </div>
         </div>
         <div class="modal-footer">
           <button class="game-btn btn-primary close-modal">Guardar</button>
@@ -588,9 +596,12 @@
         <div class="modal-body game-over-banner">
           <div style="font-size: 3.5rem;" id="gameover-emoji">🏆</div>
           <div class="game-over-title" id="gameover-title">¡HAS GUANYAT!</div>
-          <div class="game-over-subtitle" id="gameover-subtitle">Heu aconseguit les 24 pedres i us emporteu la cama.</div>
+          <div class="game-over-subtitle" id="gameover-subtitle">Has aconseguit les 24 pedres i t'emportes la cama.</div>
           <div style="font-size: 1.3rem; font-weight: 800; color: var(--gold-accent); margin-bottom: 20px;" id="gameover-score">24 - 18</div>
-          <button id="btn-rematch" class="game-btn btn-primary" style="width: 100%; padding: 14px;">🔄 Tornar a Jugar</button>
+          <div style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
+            <button id="btn-rematch" class="game-btn btn-primary" style="width: 100%; padding: 14px;">🔄 Tornar a Jugar</button>
+            <button id="btn-gameover-menu" class="game-btn btn-dark" style="width: 100%; padding: 11px;">🏠 Cambiar de Modo</button>
+          </div>
         </div>
       </div>
     </div>
@@ -677,17 +688,17 @@
   </div>
 
   <script src="js/qrcode.min.js"></script>
-  <script src="js/cards.js?v=27"></script>
-  <script src="js/audio.js?v=27"></script>
-  <script src="js/engine.js?v=27"></script>
-  <script src="js/ai.js?v=27"></script>
-  <script src="js/multiplayer.js?v=27"></script>
-  <script src="js/app.js?v=27"></script>
+  <script src="js/cards.js?v=28"></script>
+  <script src="js/audio.js?v=28"></script>
+  <script src="js/engine.js?v=28"></script>
+  <script src="js/ai.js?v=28"></script>
+  <script src="js/multiplayer.js?v=28"></script>
+  <script src="js/app.js?v=28"></script>
   
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=27').then(reg => {
+        navigator.serviceWorker.register('sw.js?v=28').then(reg => {
           reg.update();
         }).catch(err => {
           console.warn('SW error:', err);
