@@ -250,6 +250,10 @@ class TrucEngine {
 
   callEnvit(playerIdx, type = 'envide') {
     const h = this.currentHand;
+    if (!h || h.isFinished) return false;
+    if (type === 'envide' && !this.canCallEnvit(playerIdx) && !h.truc.onHold) {
+      return false;
+    }
     const team = TrucEngine.getPlayerTeam(playerIdx);
 
     let targetLevel = 1;
@@ -369,7 +373,7 @@ class TrucEngine {
     return h.truc.pendingResponseFromTeam === team && h.truc.level < 5;
   }
 
-  // Comprova si es pot dir "Abans Envide" davant d'un Truc a la 1a basa
+  // Comprova si es pot dir "Abans Envide" o "Vull i Envide" davant d'un Truc/Retruque a la 1a basa
   canCallEnvitBeforeTruc(playerIdx) {
     const h = this.currentHand;
     if (!h || h.isFinished) return false;
@@ -379,7 +383,7 @@ class TrucEngine {
       h.currentTrick === 0 &&
       h.envit.state === 'available' &&
       h.truc.pendingResponseFromTeam === team &&
-      h.truc.level === 2
+      h.truc.level >= 2
     );
   }
 
@@ -437,7 +441,11 @@ class TrucEngine {
     if (accepted) {
       h.truc.state = 'accepted';
       h.truc.pendingResponseFromTeam = null;
-      if (h.envit.state === 'available') h.envit.state = 'expired';
+      // En la 1a mà (currentTrick === 0) l'Envit continua disponible per al segon de la parella!
+      // Només expira si ja hem passat a la 2a o 3a mà.
+      if (h.currentTrick > 0 && h.envit.state === 'available') {
+        h.envit.state = 'expired';
+      }
     } else {
       // Rebutjat: la mà acaba a l'instant
       h.truc.state = 'declined';
@@ -570,6 +578,9 @@ class TrucEngine {
       this.finishHand(handResult);
     } else {
       h.currentTrick++;
+      if (h.currentTrick > 0 && h.envit.state === 'available') {
+        h.envit.state = 'expired';
+      }
     }
   }
 

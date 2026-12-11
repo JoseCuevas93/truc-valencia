@@ -12,14 +12,14 @@
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="manifest.webmanifest">
   
-  <link rel="stylesheet" href="css/style.css?v=28">
+  <link rel="stylesheet" href="css/style.css?v=29">
   
   <!-- Neteja automàtica de memòria cau antiga -->
   <script>
     if ('caches' in window) {
       caches.keys().then(keys => {
         keys.forEach(key => {
-          if (key !== 'truc-valencia-v28') {
+          if (key !== 'truc-valencia-v29') {
             console.log('Purgant memòria cau antiga:', key);
             caches.delete(key);
           }
@@ -510,7 +510,7 @@
           </ul>
 
           <h4>3. El Envit (Vocabulario tradicional)</h4>
-          <p>Se canta en la 1.ª baza antes de jugar. Dos cartas del mismo palo suman su valor + 20 (el máximo es 7+6+20 = 33). Si las tres son de distinto palo, cuenta la más alta. En 2 contra 2 solo puede envidar el segundo de la pareja en tirar (el primero puede pedirle <em>«Fes-ne una»</em>).</p>
+          <p>Se canta en la 1.ª baza (incluso después de haberse cantado o aceptado el Truc, siempre que sigas en la 1.ª baza). Dos cartas del mismo palo suman su valor + 20 (el máximo es 7+6+20 = 33). Si las tres son de distinto palo, cuenta la más alta. En 2 contra 2 solo puede envidar el segundo de la pareja en tirar (el primero puede pedirle <em>«Fes-ne una»</em>).</p>
           <p><strong>Comprobación tradicional:</strong> Si el Envit se acepta (<em>«Vull»</em>), las cartas <strong>no se muestran en la 1.ª baza</strong>, sino que se comprueban y suman los puntos <strong>al final de las 3 bazas</strong> para no dar pistas sobre el Truc.</p>
           <p><strong>Apuestas:</strong></p>
           <ul>
@@ -688,17 +688,17 @@
   </div>
 
   <script src="js/qrcode.min.js"></script>
-  <script src="js/cards.js?v=28"></script>
-  <script src="js/audio.js?v=28"></script>
-  <script src="js/engine.js?v=28"></script>
-  <script src="js/ai.js?v=28"></script>
-  <script src="js/multiplayer.js?v=28"></script>
-  <script src="js/app.js?v=28"></script>
+  <script src="js/cards.js?v=29"></script>
+  <script src="js/audio.js?v=29"></script>
+  <script src="js/engine.js?v=29"></script>
+  <script src="js/ai.js?v=29"></script>
+  <script src="js/multiplayer.js?v=29"></script>
+  <script src="js/app.js?v=29"></script>
   
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=28').then(reg => {
+        navigator.serviceWorker.register('sw.js?v=29').then(reg => {
           reg.update();
         }).catch(err => {
           console.warn('SW error:', err);

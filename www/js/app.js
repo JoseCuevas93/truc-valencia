@@ -1239,7 +1239,7 @@ class TrucApp {
     this.updateActionButtons();
 
     if (this.isMultiplayer && this.multiplayer) {
-      this.multiplayer.emitMyEnvitCall('envide', dialogue);
+      this.multiplayer.emitMyEnvitCall('envide', dialogue, false);
     }
 
     const oppTeam = TrucEngine.getOpponentTeam(TrucEngine.getPlayerTeam(myIdx));
@@ -1371,7 +1371,7 @@ class TrucApp {
     this.updateActionButtons();
 
     if (this.isMultiplayer && this.multiplayer) {
-      this.multiplayer.emitMyEnvitCall('envide', dialogue);
+      this.multiplayer.emitMyEnvitCall('envide', dialogue, true);
     }
 
     const myTeam = TrucEngine.getPlayerTeam(myIdx);
@@ -1602,7 +1602,8 @@ class TrucApp {
               action: 'envit_called',
               player: botIdx,
               dialogue: resp.dialogue,
-              envitType: 'envide'
+              envitType: 'envide',
+              beforeTruc: true
             }
           });
         }

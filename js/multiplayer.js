@@ -718,7 +718,11 @@ class TrucMultiplayer {
 
     if (event.action === 'envit_called') {
       const caller = (event.player !== undefined) ? event.player : fromSeat;
-      this.app.engine.callEnvit(caller, event.envitType || 'envide');
+      if (event.beforeTruc) {
+        this.app.engine.callEnvitBeforeTruc(caller);
+      } else {
+        this.app.engine.callEnvit(caller, event.envitType || 'envide');
+      }
       this.app.showSpeech(caller, event.dialogue || '¡ENVIDE!');
       this.app.updateBetStatus();
       this.app.updateActionButtons();
@@ -859,7 +863,7 @@ class TrucMultiplayer {
     });
   }
 
-  emitMyEnvitCall(type = 'envide', dialogue = '¡ENVIDE!') {
+  emitMyEnvitCall(type = 'envide', dialogue = '¡ENVIDE!', beforeTruc = false) {
     this.send({
       type: 'game_event',
       target: 'all',
@@ -867,7 +871,8 @@ class TrucMultiplayer {
         action: 'envit_called',
         player: this.mySeat,
         dialogue: dialogue,
-        envitType: type
+        envitType: type,
+        beforeTruc: beforeTruc
       }
     });
   }
