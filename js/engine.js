@@ -248,10 +248,10 @@ class TrucEngine {
     return false;
   }
 
-  callEnvit(playerIdx, type = 'envide') {
+  callEnvit(playerIdx, type = 'envide', force = false) {
     const h = this.currentHand;
     if (!h || h.isFinished) return false;
-    if (type === 'envide' && !this.canCallEnvit(playerIdx) && !h.truc.onHold) {
+    if (!force && type === 'envide' && !this.canCallEnvit(playerIdx) && !h.truc.onHold) {
       return false;
     }
     const team = TrucEngine.getPlayerTeam(playerIdx);
@@ -413,9 +413,10 @@ class TrucEngine {
     return this.callEnvit(playerIdx, 'envide');
   }
 
-  callTruc(playerIdx) {
+  callTruc(playerIdx, force = false) {
     const h = this.currentHand;
-    if (!this.canCallTruc(playerIdx) && !this.canRaiseTruc(playerIdx)) return false;
+    if (!h || h.isFinished) return false;
+    if (!force && !this.canCallTruc(playerIdx) && !this.canRaiseTruc(playerIdx)) return false;
 
     // Només expira l'Envit si ja no estem a la 1a basa
     if (h.currentTrick > 0 && h.envit.state === 'available') {

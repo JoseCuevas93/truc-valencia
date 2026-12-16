@@ -190,11 +190,9 @@ class TrucApp {
     if (btnMp) {
       btnMp.addEventListener('click', () => {
         this.leaveOnlineIfConnected();
+        this.clearAllGameTimers();
         this.hasChosenMode = true;
         this.closeModal(this.modalWelcome);
-        this.setupMode('2v2');
-        this.clearAllGameTimers();
-        this.multiplayer.openLobbyModal();
         this.multiplayer.hostCreateRoom('2v2', 'Tú (Anfitrión)');
       });
     }
@@ -402,8 +400,13 @@ class TrucApp {
   leaveOnlineIfConnected() {
     if (this.multiplayer) {
       this.multiplayer.gameStarted = false;
+      this.multiplayer.isRoomReady = false;
+      this.multiplayer.pendingDealEvent = null;
+      this.multiplayer.seats = [];
+      if (this.multiplayer.stopHeartbeat) this.multiplayer.stopHeartbeat();
       if (this.multiplayer.ws) {
         try { this.multiplayer.ws.onclose = null; } catch (e) {}
+        try { this.multiplayer.ws.onerror = null; } catch (e) {}
         try { this.multiplayer.ws.close(); } catch (e) {}
         this.multiplayer.ws = null;
       }
@@ -440,7 +443,7 @@ class TrucApp {
     this.openModal(this.modalWelcome);
   }
 
-  setupMode(mode) {
+  setupMode(mode, autoStart = true) {
     this.clearAllGameTimers();
     this.clearAllSpeechBubbles();
     this.engine.setMode(mode);
@@ -504,7 +507,9 @@ class TrucApp {
 
     document.getElementById('setting-mode-select').value = mode;
     this.updateOnlineSignalsVisibility();
-    this.startNewGame();
+    if (autoStart) {
+      this.startNewGame();
+    }
   }
 
   closeSignalsMenu() {
@@ -663,17 +668,20 @@ class TrucApp {
     const h = this.engine.currentHand;
     if (!h) return;
 
+    const mySeat = (this.isMultiplayer && this.multiplayer) ? this.multiplayer.mySeat : 0;
+    const oppSeat = (mySeat + 1) % 2;
+
     for (let t = 0; t < 3; t++) {
       const trick = h.tricks[t];
       const slotTop = document.getElementById(`slot-top-${t}`);
       const slotP1 = document.getElementById(`slot-p1-${t}`);
 
-      const cardP0 = trick && trick.cards ? trick.cards[0] : null;
-      const cardP1 = trick && trick.cards ? trick.cards[1] : null;
+      const myCard = trick && trick.cards ? trick.cards[mySeat] : null;
+      const oppCard = trick && trick.cards ? trick.cards[oppSeat] : null;
 
       if (slotP1) {
-        if (cardP0) {
-          slotP1.innerHTML = renderCardHTML(cardP0, { playable: false, showHierarchy: this.showHierarchy });
+        if (myCard) {
+          slotP1.innerHTML = renderCardHTML(myCard, { playable: false, showHierarchy: this.showHierarchy });
           slotP1.classList.add('filled');
         } else {
           slotP1.innerHTML = '';
@@ -682,8 +690,8 @@ class TrucApp {
       }
 
       if (slotTop) {
-        if (cardP1) {
-          slotTop.innerHTML = renderCardHTML(cardP1, { playable: false, showHierarchy: this.showHierarchy });
+        if (oppCard) {
+          slotTop.innerHTML = renderCardHTML(oppCard, { playable: false, showHierarchy: this.showHierarchy });
           slotTop.classList.add('filled');
         } else {
           slotTop.innerHTML = '';
@@ -988,10 +996,12 @@ class TrucApp {
         }
       }
     } else {
-      // 1v1 clàssic (Tio Vicent)
+      // 1v1 clàssic (Tio Vicent o rival online)
       if (this.elOpponentCards) {
         this.elOpponentCards.innerHTML = '';
-        const topCount = h.hands[1] ? h.hands[1].length : 0;
+        const mySeat = (this.isMultiplayer && this.multiplayer) ? this.multiplayer.mySeat : 0;
+        const oppSeat = (mySeat + 1) % 2;
+        const topCount = h.hands[oppSeat] ? h.hands[oppSeat].length : 0;
         for (let i = 0; i < topCount; i++) {
           this.elOpponentCards.insertAdjacentHTML('beforeend', renderCardHTML(null, { hidden: true }));
         }

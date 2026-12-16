@@ -171,11 +171,8 @@ ROOMS_LOCK = threading.Lock()
 
 def get_or_create_room(code='TRUC', mode='2v2'):
     with ROOMS_LOCK:
-        if code not in ROOMS or ROOMS[code].started:
+        if code not in ROOMS or ROOMS[code].started or ROOMS[code].mode != mode:
             ROOMS[code] = Room(code, mode)
-        else:
-            ROOMS[code].mode = mode
-            ROOMS[code].max_seats = 4 if mode == '2v2' else 2
         return ROOMS[code]
 
 # --- MANEJADOR DE CONNEXIONS WEBSOCKET ---
@@ -200,6 +197,14 @@ def handle_websocket(sock, client_addr):
                     continue
 
                 mtype = msg.get("type")
+
+                # 0. Keepalive ping (evita desconnexions per inactivitat en Render)
+                if mtype == "ping":
+                    try:
+                        sock.sendall(ws_encode_frame(json.dumps({"type": "pong"})))
+                    except Exception:
+                        pass
+                    continue
 
                 # 1. Crear Sala
                 if mtype == "create_room":

@@ -3,20 +3,80 @@
  * Gestiona WebSocket, Lobby de sala amb Codi QR, cadires amb Bots i sincronització.
  */
 
+const ONLINE_PUBLIC_ORIGIN = 'https://truc-valencia.onrender.com';
+const ONLINE_WS_URL = 'wss://truc-valencia.onrender.com/ws';
+
 class TrucMultiplayer {
   constructor(app) {
     this.app = app;
     this.ws = null;
     this.isHost = false;
+    this.isRoomReady = false;
     this.roomCode = 'TRUC';
     this.mySeat = 0;
     this.mode = '2v2';
     this.seats = [];
     this.isConnected = false;
-    this.localServerUrl = '';
+    this.localServerUrl = this.resolvePublicUrl();
     this.qrCodeInstance = null;
+    this.pingInterval = null;
+    this.connectTimeout = null;
+    this.pendingDealEvent = null;
+    this.gameStarted = false;
 
     this.initDOM();
+  }
+
+  isLocalOrAppHost() {
+    const h = window.location.hostname || '';
+    const p = window.location.protocol || '';
+    return (
+      p === 'capacitor:' ||
+      p === 'file:' ||
+      !h ||
+      h === 'localhost' ||
+      h === '127.0.0.1' ||
+      h === '0.0.0.0'
+    );
+  }
+
+  resolvePublicUrl() {
+    if (this.isLocalOrAppHost()) {
+      return ONLINE_PUBLIC_ORIGIN;
+    }
+    const origin = `${window.location.protocol}//${window.location.host}`;
+    if (/localhost|127\.0\.0\.1|capacitor:/i.test(origin)) {
+      return ONLINE_PUBLIC_ORIGIN;
+    }
+    return origin;
+  }
+
+  resolveWsUrl() {
+    if (this.isLocalOrAppHost()) {
+      return ONLINE_WS_URL;
+    }
+    const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    return `${proto}//${window.location.host}/ws`;
+  }
+
+  startHeartbeat() {
+    this.stopHeartbeat();
+    this.pingInterval = setInterval(() => {
+      if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+        this.send({ type: 'ping' });
+      }
+    }, 25000);
+  }
+
+  stopHeartbeat() {
+    if (this.pingInterval) {
+      clearInterval(this.pingInterval);
+      this.pingInterval = null;
+    }
+    if (this.connectTimeout) {
+      clearTimeout(this.connectTimeout);
+      this.connectTimeout = null;
+    }
   }
 
   initDOM() {
@@ -55,66 +115,120 @@ class TrucMultiplayer {
     }
   }
 
-  // Detecta URL del servidor via API o host actual
+  // Detecta URL del servidor via API o host actual (mai retorna localhost per al QR)
   async fetchServerInfo() {
+    // En APK Android o localhost, usem sempre el servidor online públic de Render
+    if (this.isLocalOrAppHost()) {
+      this.localServerUrl = ONLINE_PUBLIC_ORIGIN;
+      // Llança un ping HTTP en paral·lel per a despertar Render si estava en repòs
+      fetch(`${ONLINE_PUBLIC_ORIGIN}/api/info`).catch(() => {});
+      return { url: this.localServerUrl };
+    }
+
     try {
       const res = await fetch('/api/info');
       if (res.ok) {
         const data = await res.json();
-        this.localServerUrl = data.url;
-        return data;
+        if (data && data.url && !/localhost|127\.0\.0\.1/i.test(data.url)) {
+          this.localServerUrl = data.url;
+          return data;
+        }
       }
     } catch (e) {
       console.warn('No s\'ha pogut obtindre /api/info');
     }
-    // Si s'executa des de l'aplicació mòbil (APK / localhost), connecta al servidor online oficial
-    if (window.location.hostname === 'localhost' || window.location.protocol === 'capacitor:') {
-      this.localServerUrl = 'https://truc-valencia.onrender.com';
-      return { url: this.localServerUrl };
-    }
-    this.localServerUrl = `${window.location.protocol}//${window.location.host}`;
+
+    this.localServerUrl = this.resolvePublicUrl();
     return { url: this.localServerUrl };
   }
 
-  // Connecta al servidor WebSocket
-  connect(onOpen) {
+  // Connecta al servidor WebSocket amb reintents automàtics (per si Render està despertant-se)
+  connect(onOpen, attempt = 1) {
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      this.isConnected = true;
+      this.startHeartbeat();
       if (onOpen) onOpen();
       return;
     }
 
-    let wsUrl;
-    if (window.location.hostname === 'localhost' || window.location.protocol === 'capacitor:') {
-      wsUrl = 'wss://truc-valencia.onrender.com/ws';
+    // Neteja socket anterior si estava mig obert o tancant-se
+    if (this.ws) {
+      try { this.ws.onopen = null; this.ws.onclose = null; this.ws.onerror = null; this.ws.onmessage = null; } catch (e) {}
+      try { this.ws.close(); } catch (e) {}
+      this.ws = null;
+    }
+    this.stopHeartbeat();
+
+    const wsUrl = this.resolveWsUrl();
+    const maxAttempts = 3;
+
+    if (attempt === 1) {
+      this.showLobbyStatus('⏳ Conectando con el servidor online...', 'warn');
     } else {
-      const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      wsUrl = `${proto}//${window.location.host}/ws`;
+      this.showLobbyStatus(`⏳ Despertando servidor online... (intento ${attempt}/${maxAttempts})`, 'warn');
     }
 
-    this.ws = new WebSocket(wsUrl);
+    if (wsUrl === ONLINE_WS_URL) {
+      fetch(`${ONLINE_PUBLIC_ORIGIN}/api/info`).catch(() => {});
+    }
 
-    this.ws.onopen = () => {
+    let opened = false;
+    const ws = new WebSocket(wsUrl);
+    this.ws = ws;
+
+    this.connectTimeout = setTimeout(() => {
+      if (!opened && this.ws === ws) {
+        try { ws.close(); } catch (e) {}
+      }
+    }, 15000);
+
+    ws.onopen = () => {
+      if (this.ws !== ws) return;
+      opened = true;
+      if (this.connectTimeout) {
+        clearTimeout(this.connectTimeout);
+        this.connectTimeout = null;
+      }
       this.isConnected = true;
+      this.startHeartbeat();
       if (onOpen) onOpen();
     };
 
-    this.ws.onmessage = (event) => {
+    ws.onmessage = (event) => {
+      if (this.ws !== ws) return;
       try {
         const msg = JSON.parse(event.data);
+        if (msg.type === 'pong') return;
         this.handleServerMessage(msg);
       } catch (err) {
         console.error('Error parsejant missatge WebSocket:', err);
       }
     };
 
-    this.ws.onclose = () => {
+    ws.onclose = () => {
+      if (this.ws !== ws) return;
+      this.stopHeartbeat();
       this.isConnected = false;
-      this.showLobbyStatus('Conexión perdida con el servidor.', 'error');
+      this.isRoomReady = false;
+
+      if (!opened && attempt < maxAttempts) {
+        setTimeout(() => {
+          if (this.ws === ws || this.ws === null) {
+            this.connect(onOpen, attempt + 1);
+          }
+        }, 2000);
+        return;
+      }
+
+      if (!opened) {
+        this.showLobbyStatus('❌ No se pudo conectar con el servidor online. Comprueba tu conexión e inténtalo de nuevo.', 'error');
+      } else {
+        this.showLobbyStatus('Conexión perdida con el servidor.', 'error');
+      }
     };
 
-    this.ws.onerror = (err) => {
+    ws.onerror = (err) => {
       console.error('WebSocket Error:', err);
-      this.showLobbyStatus('Error de conexión con el servidor.', 'error');
     };
   }
 
@@ -138,29 +252,31 @@ class TrucMultiplayer {
 
   async hostCreateRoom(mode = '2v2', hostName = 'Tú (Anfitrión)') {
     this.gameStarted = false;
+    this.isRoomReady = false;
+    this.pendingDealEvent = null;
+    this.seats = [];
     this.roomCode = this.generateRoomCode();
     this.mode = mode;
     this.isHost = true;
     this.mySeat = 0;
-    this.app.setupMode(mode);
-    this.openLobbyModal();
+    this.localServerUrl = this.resolvePublicUrl();
 
+    this.openLobbyModal();
     await this.fetchServerInfo();
 
     this.connect(() => {
       this.send({
         type: 'create_room',
         room: this.roomCode,
-        mode: mode,
+        mode: this.mode,
         name: hostName
       });
     });
   }
 
   switchMode(newMode) {
-    if (!this.isHost) return;
+    if (!this.isHost || !this.isConnected) return;
     this.mode = newMode;
-    this.app.setupMode(newMode);
 
     const btn2v2 = document.getElementById('btn-mp-mode-2v2');
     const btn1v1 = document.getElementById('btn-mp-mode-1v1');
@@ -186,7 +302,7 @@ class TrucMultiplayer {
   }
 
   handleStartGame() {
-    if (!this.isHost) return;
+    if (!this.isHost || !this.isConnected || !this.isRoomReady) return;
     this.send({ type: 'start_game' });
     this.onGameStarted();
   }
@@ -231,11 +347,18 @@ class TrucMultiplayer {
     });
   }
 
-  joinRoom(roomCode = 'TRUC', playerName = 'Amic', seatRequested = null) {
+  joinRoom(roomCode = 'TRUC', playerName = 'Amigo', seatRequested = null) {
     this.gameStarted = false;
+    this.isRoomReady = false;
+    this.pendingDealEvent = null;
+    this.seats = [];
     this.roomCode = (roomCode || 'TRUC').trim().toUpperCase();
     this.isHost = false;
     this.selectedJoinSeat = seatRequested !== null ? seatRequested : (this.selectedJoinSeat || 2);
+    this.localServerUrl = this.resolvePublicUrl();
+
+    this.openLobbyModal();
+    this.showLobbyStatus(`⏳ Conectando a la sala #${this.roomCode}...`, 'warn');
 
     this.fetchServerInfo().then(() => {
       this.connect(() => {
@@ -251,10 +374,16 @@ class TrucMultiplayer {
 
   disconnectAndClose() {
     this.gameStarted = false;
+    this.isRoomReady = false;
+    this.pendingDealEvent = null;
+    this.seats = [];
+    this.stopHeartbeat();
     if (this.ws) {
-      this.ws.close();
+      try { this.ws.onclose = null; this.ws.onerror = null; } catch (e) {}
+      try { this.ws.close(); } catch (e) {}
       this.ws = null;
     }
+    this.isConnected = false;
     this.app.isMultiplayer = false;
     if (this.app.updateOnlineSignalsVisibility) {
       this.app.updateOnlineSignalsVisibility();
@@ -272,7 +401,9 @@ class TrucMultiplayer {
         this.mySeat = msg.seat;
         this.seats = msg.roomInfo.seats;
         this.mode = msg.roomInfo.mode;
+        this.isRoomReady = true;
         this.renderLobbyUI(msg.roomInfo);
+        this.showLobbyStatus('✅ Sala lista. Comparte el QR o el código con tus amigos.', 'info');
         this.app.isMultiplayer = true;
         this.openLobbyModal();
         break;
@@ -281,7 +412,9 @@ class TrucMultiplayer {
         this.mySeat = msg.seat;
         this.seats = msg.roomInfo.seats;
         this.mode = msg.roomInfo.mode;
+        this.isRoomReady = true;
         this.renderLobbyUI(msg.roomInfo);
+        this.showLobbyStatus('✅ Conectado. Esperando a que el anfitrión empiece la partida...', 'info');
         this.app.isMultiplayer = true;
         if (this.modalJoin) this.modalJoin.classList.remove('active');
         this.openLobbyModal();
@@ -358,8 +491,13 @@ class TrucMultiplayer {
     if (btn2v2) btn2v2.classList.toggle('active', this.mode === '2v2');
     if (btn1v1) btn1v1.classList.toggle('active', this.mode === '1v1');
 
-    // URL per a que els amics escanegen
-    const joinUrl = `${this.localServerUrl || window.location.origin}/?join=${roomInfo.room}&mode=${roomInfo.mode}`;
+    // URL pública garantida (mai localhost) per a que els amics escanegen el QR
+    let baseUrl = this.localServerUrl || this.resolvePublicUrl();
+    if (!baseUrl || /localhost|127\.0\.0\.1|capacitor:/i.test(baseUrl)) {
+      baseUrl = ONLINE_PUBLIC_ORIGIN;
+    }
+    baseUrl = baseUrl.replace(/\/+$/, '');
+    const joinUrl = `${baseUrl}/?join=${roomInfo.room}&mode=${roomInfo.mode}`;
     if (this.qrUrlText) {
       this.qrUrlText.textContent = joinUrl;
     }
@@ -435,14 +573,19 @@ class TrucMultiplayer {
       }
     }
 
-    // Botó de Començar Partida: sols visible per a l'amfitrió
+    // Botó de Començar Partida: sols visible i actiu per a l'amfitrió quan la sala està connectada
     if (this.btnStartMpGame) {
       if (this.isHost) {
         this.btnStartMpGame.style.display = 'block';
-        // Comprova si totes les cadires estan plenes (per humans o bots)
-        const allReady = roomInfo.seats.every(s => s.isBot || s.connected);
-        this.btnStartMpGame.disabled = !allReady;
-        this.btnStartMpGame.textContent = allReady ? '▶ EMPEZAR PARTIDA' : 'Esperando jugadores o bots...';
+        if (!this.isConnected || !this.isRoomReady) {
+          this.btnStartMpGame.disabled = true;
+          this.btnStartMpGame.textContent = '⏳ Conectando al servidor...';
+        } else {
+          // Comprova si totes les cadires estan plenes (per humans o bots)
+          const allReady = roomInfo.seats.every(s => s.isBot || s.connected);
+          this.btnStartMpGame.disabled = !allReady;
+          this.btnStartMpGame.textContent = allReady ? '▶ EMPEZAR PARTIDA' : 'Esperando jugadores o bots...';
+        }
       } else {
         this.btnStartMpGame.style.display = 'none';
       }
@@ -463,11 +606,11 @@ class TrucMultiplayer {
     this.gameStarted = true;
     if (this.modalLobby) this.modalLobby.classList.remove('active');
 
-    // Configura mode a l'app
+    // Configura mode a l'app sense llançar encara una mà local aleatòria
     this.app.isMultiplayer = true;
     this.app.mySeat = this.mySeat;
     this.app.hasChosenMode = true;
-    this.app.setupMode(this.mode);
+    this.app.setupMode(this.mode, false);
     if (this.app.updateOnlineSignalsVisibility) {
       this.app.updateOnlineSignalsVisibility();
     }
@@ -475,9 +618,20 @@ class TrucMultiplayer {
     // Actualitza noms i avatars a la taula segons la perspectiva d'este mòbil
     this.updateTablePerspective();
 
+    this.app.engine.resetMatch();
+    this.app.cleanTableUI();
+    this.app.updateScoreboard();
+    this.app.renderCoffeeBoard();
+
     if (this.isHost) {
-      // Reparteix les cartes a cada convidat connectat per WebSocket
-      this.hostBroadcastDeal();
+      // Espera un instant breu perquè els convidats acaben d'obrir la taula abans de rebre deal_hand
+      this.app.scheduleGameTimeout(() => {
+        this.app.startHand();
+      }, 200);
+    } else if (this.pendingDealEvent) {
+      const pending = this.pendingDealEvent;
+      this.pendingDealEvent = null;
+      this.applyDealHand(pending);
     }
   }
 
@@ -589,6 +743,29 @@ class TrucMultiplayer {
     return false;
   }
 
+  applyDealHand(event) {
+    this.app.lastResolvedTrickIndex = -1;
+    this.app.isAiThinking = false;
+    this.app.engine.dealerIndex = event.dealerIndex;
+    if (event.scores) {
+      this.app.engine.scores = { ...event.scores };
+    }
+    const h = this.app.engine.startNewHand();
+    h.hands[this.mySeat] = event.hand;
+    h.manoIndex = event.manoIndex;
+    h.turnIndex = event.manoIndex;
+    this.app.engine.dealerIndex = event.dealerIndex;
+    h.envit.playerPoints[this.mySeat] = TrucEngine.calculateEnvit(event.hand);
+
+    this.app.cleanTableUI();
+    this.app.renderPlayerCards();
+    this.app.renderOtherPlayersCards();
+    this.app.updateManoBadges();
+    this.app.updateBetStatus();
+    this.app.updateScoreboard();
+    this.app.updateActionButtons();
+  }
+
   // --- REBUDA I REEMISSIÓ D'ESDEVENIMENTS DE JOC ---
 
   handleIncomingGameEvent(fromSeat, event) {
@@ -601,22 +778,11 @@ class TrucMultiplayer {
 
     // 1. Repartiment de mà rebut pel client
     if (event.action === 'deal_hand') {
-      this.app.lastResolvedTrickIndex = -1;
-      this.app.engine.dealerIndex = event.dealerIndex;
-      if (event.scores) {
-        this.app.engine.scores = event.scores;
+      if (!this.gameStarted) {
+        this.pendingDealEvent = event;
+        return;
       }
-      const h = this.app.engine.startNewHand();
-      h.hands[this.mySeat] = event.hand;
-      h.manoIndex = event.manoIndex;
-      this.app.engine.dealerIndex = event.dealerIndex;
-
-      this.app.cleanTableUI();
-      this.app.renderPlayerCards();
-      this.app.renderOtherPlayersCards();
-      this.app.updateManoBadges();
-      this.app.updateScoreboard();
-      this.app.updateActionButtons();
+      this.applyDealHand(event);
       return;
     }
 
@@ -674,10 +840,11 @@ class TrucMultiplayer {
     // 3. Cantades de Truc i Envit
     if (event.action === 'truc_called') {
       const caller = (event.player !== undefined) ? event.player : fromSeat;
-      this.app.engine.callTruc(caller);
+      this.app.engine.callTruc(caller, true);
       this.app.showSpeech(caller, event.dialogue || '¡TRUC!');
       this.app.updateBetStatus();
       this.app.updateActionButtons();
+      this.app.renderPlayerCards();
       trucAudio.playChant();
 
       if (this.isHost) {
@@ -697,9 +864,10 @@ class TrucMultiplayer {
     if (event.action === 'truc_responded') {
       const respPlayer = (event.player !== undefined) ? event.player : fromSeat;
       this.app.engine.respondTruc(respPlayer, event.accepted);
-      this.app.showSpeech(respPlayer, event.accepted ? '¡VULL!' : 'NO EN VULL');
+      this.app.showSpeech(respPlayer, event.dialogue || (event.accepted ? '¡VULL!' : 'NO EN VULL'));
       this.app.updateBetStatus();
       this.app.updateActionButtons();
+      this.app.renderPlayerCards();
 
       if (!event.accepted) {
         trucAudio.playScoreClink();
@@ -721,11 +889,12 @@ class TrucMultiplayer {
       if (event.beforeTruc) {
         this.app.engine.callEnvitBeforeTruc(caller);
       } else {
-        this.app.engine.callEnvit(caller, event.envitType || 'envide');
+        this.app.engine.callEnvit(caller, event.envitType || 'envide', true);
       }
       this.app.showSpeech(caller, event.dialogue || '¡ENVIDE!');
       this.app.updateBetStatus();
       this.app.updateActionButtons();
+      this.app.renderPlayerCards();
       trucAudio.playChant();
 
       if (this.isHost) {
@@ -745,9 +914,10 @@ class TrucMultiplayer {
     if (event.action === 'envit_responded') {
       const respPlayer = (event.player !== undefined) ? event.player : fromSeat;
       this.app.engine.respondEnvit(respPlayer, event.accepted);
-      this.app.showSpeech(respPlayer, event.accepted ? '¡VULL!' : 'NO EN VULL');
+      this.app.showSpeech(respPlayer, event.dialogue || (event.accepted ? '¡VULL!' : 'NO EN VULL'));
       this.app.updateBetStatus();
       this.app.updateActionButtons();
+      this.app.renderPlayerCards();
       if (!event.accepted) {
         trucAudio.playScoreClink();
         this.app.updateScoreboard();
