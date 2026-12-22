@@ -1,4 +1,18 @@
 {
+  "1eso/Juego_Enteros_Potencias_Divisibilidad_Decimales_1ESO.html": {
+    "title": "¡Pizarra Arriba! — Divisibilidad, Enteros, Potencias y Decimales",
+    "description": "20 rondas en 5 bloques seleccionables: divisibilidad (m.c.d./m.c.m.), números enteros y sus operaciones, potencias básicas y decimales.",
+    "icon": "🔢",
+    "tag": "Mates 1.º ESO",
+    "order": 1
+  },
+  "1eso/modo_barrio/index.html": {
+    "title": "Modo Barrio — Día 1",
+    "description": "Aventura interactiva por el barrio con 10 pruebas de cálculo real, gráficos, lógica y ejercicios de recuperación.",
+    "icon": "🏘️",
+    "tag": "Cálculo y Lógica",
+    "order": 2
+  },
   "2eso/Juego_Algebra_Monomios_2ESO.html": {
     "title": "¡Pizarra Arriba! — Álgebra y Monomios",
     "description": "Juego por equipos para pizarra digital o móvil sobre lenguaje algebraico, monomios, grados y operaciones.",
@@ -12,12 +26,5 @@
     "icon": "📊",
     "tag": "Proporcionalidad",
     "order": 2
-  },
-  "1eso/modo_barrio/index.html": {
-    "title": "Modo Barrio — Día 1",
-    "description": "Aventura interactiva por el barrio con 10 pruebas de cálculo real, gráficos, lógica y ejercicios de recuperación.",
-    "icon": "🏘️",
-    "tag": "Cálculo y Lógica",
-    "order": 1
   }
 }
