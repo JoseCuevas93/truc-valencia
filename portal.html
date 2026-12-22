@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal de Juegos — Truc Valencià y Juegos ESO</title>
+  <meta name="theme-color" content="#0b1220">
+  <link rel="icon" href="/favicon.ico">
+  <style>
+    :root {
+      --bg: #090f1c;
+      --bg-card: rgba(17, 25, 43, 0.86);
+      --bg-card-hover: rgba(24, 35, 58, 0.95);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+
+      /* Truc theme */
+      --truc-green: #16a34a;
+      --truc-green-dark: #0e3b22;
+      --truc-gold: #f5c542;
+      --truc-border: rgba(34, 197, 94, 0.35);
+
+      /* ESO theme */
+      --eso-1: #0ea5e9;
+      --eso-1-soft: rgba(14, 165, 233, 0.16);
+      --eso-2: #6366f1;
+      --eso-2-soft: rgba(99, 102, 241, 0.18);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(22, 163, 74, 0.18), transparent 36%),
+        radial-gradient(circle at 88% 15%, rgba(99, 102, 241, 0.20), transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(14, 165, 233, 0.12), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 18px 24px;
+    }
+
+    /* HEADER */
+    .portal-header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .header-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .header-pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+    }
+
+    .portal-header h1 {
+      font-size: clamp(1.75rem, 4vw, 2.55rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .portal-header p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    /* MAIN SECTION SWITCHER */
+    .main-switcher {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 22px auto 28px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border);
+      padding: 7px;
+      border-radius: 16px;
+      width: fit-content;
+      max-width: 100%;
+    }
+
+    .switch-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 10px 18px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+
+    .switch-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .switch-btn.active {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(79, 70, 229, 0.35);
+    }
+
+    .switch-btn.active.truc-tab {
+      background: linear-gradient(135deg, #15803d, #16a34a);
+      box-shadow: 0 6px 20px rgba(22, 163, 74, 0.35);
+    }
+
+    .section-block {
+      margin-bottom: 34px;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .section-block.hidden {
+      display: none;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* TRUC HERO CARD */
+    .truc-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      border: 1px solid var(--truc-border);
+      background:
+        radial-gradient(circle at 85% 20%, rgba(245, 197, 66, 0.14), transparent 40%),
+        linear-gradient(135deg, rgba(14, 59, 34, 0.92), rgba(9, 34, 20, 0.96));
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .truc-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--truc-gold);
+      background: rgba(245, 197, 66, 0.12);
+      border: 1px solid rgba(245, 197, 66, 0.3);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .truc-info h2 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .truc-info p {
+      color: #d1fae5;
+      opacity: 0.9;
+      font-size: 0.98rem;
+      margin-bottom: 16px;
+    }
+
+    .truc-features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .feat-chip {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #ecfdf5;
+    }
+
+    .truc-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn-action {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 15px 20px;
+      border-radius: 14px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+      border: none;
+      text-align: center;
+    }
+
+    .btn-action:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-truc-play {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #fff;
+      box-shadow: 0 10px 26px rgba(22, 163, 74, 0.42);
+    }
+
+    .btn-truc-play:hover {
+      box-shadow: 0 14px 30px rgba(22, 163, 74, 0.55);
+    }
+
+    .btn-truc-apk {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(245, 197, 66, 0.55);
+      color: #fef3c7;
+    }
+
+    .btn-truc-apk:hover {
+      background: rgba(245, 197, 66, 0.16);
+      box-shadow: 0 10px 24px rgba(245, 197, 66, 0.18);
+    }
+
+    .apk-meta {
+      font-size: 0.78rem;
+      color: #bbf7d0;
+      opacity: 0.85;
+      text-align: center;
+    }
+
+    /* ESO SECTION */
+    .eso-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.3);
+    }
+
+    .eso-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 22px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eso-title-group h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .eso-title-group p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    /* COURSE TABS */
+    .course-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .course-tab {
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+      color: #cbd5e1;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 10px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+    }
+
+    .course-tab:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: #fff;
+    }
+
+    .course-tab .count-pill {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .course-tab.active-1eso {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
+    }
+
+    .course-tab.active-2eso {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
+    }
+
+    .course-tab.active-all {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #fff;
+    }
+
+    /* COURSE GROUP */
+    .course-group {
+      margin-bottom: 24px;
+    }
+
+    .course-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .course-group.hidden {
+      display: none;
+    }
+
+    .course-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .course-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-1eso {
+      background: var(--eso-1-soft);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .badge-2eso {
+      background: var(--eso-2-soft);
+      color: #a5b4fc;
+      border: 1px solid rgba(165, 180, 252, 0.35);
+    }
+
+    .course-heading h3 {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    /* GAMES GRID */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .game-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-3px);
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .game-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .game-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    .game-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #cbd5e1;
+    }
+
+    .game-card h4 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-top: 12px;
+      margin-bottom: 6px;
+      color: #f8fafc;
+    }
+
+    .game-card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .game-card-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-play-game {
+      flex: 1;
+      text-decoration: none;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 11px 14px;
+      border-radius: 12px;
+      color: #fff;
+      transition: filter 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-play-game.eso1 {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+    }
+
+    .btn-play-game.eso2 {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+    }
+
+    .btn-play-game:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-new-tab {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 1rem;
+      font-weight: 700;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-new-tab:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .empty-state {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 16px;
+      padding: 26px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .portal-footer {
+      text-align: center;
+      color: #64748b;
+      font-size: 0.82rem;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 760px) {
+      .truc-card {
+        grid-template-columns: 1fr;
+        padding: 22px;
+      }
+      .eso-panel {
+        padding: 20px 16px;
+      }
+      .main-switcher {
+        width: 100%;
+      }
+      .switch-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 10px 10px;
+        font-size: 0.88rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="portal-header">
+      <div class="header-pill">
+        <span class="dot"></span>
+        <span>Servidor Online · Render</span>
+      </div>
+      <h1>Centro de Juegos</h1>
+      <p>Elige entre jugar al <strong>Truc Valencià</strong> (online o descargando la app Android) o acceder a los <strong>juegos educativos de 1.º y 2.º ESO</strong>.</p>
+
+      <nav class="main-switcher" aria-label="Secciones principales">
+        <button class="switch-btn active" data-view="all">🏠 Ver todo</button>
+        <button class="switch-btn truc-tab" data-view="truc">🃏 Truc Valencià</button>
+        <button class="switch-btn" data-view="eso">🎓 Juegos ESO</button>
+      </nav>
+    </header>
+
+    <!-- APARTADO 1: TRUC VALENCIÀ -->
+    <section id="section-truc" class="section-block">
+      <div class="truc-card">
+        <div class="truc-info">
+          <span class="truc-badge">🃏 Juego de cartas tradicional</span>
+          <h2>Truc Valencià</h2>
+          <p>Juega directamente desde el navegador contra la IA o en salas multijugador online con código QR, o instala la aplicación oficial en tu móvil Android.</p>
+          <div class="truc-features">
+            <span class="feat-chip">⚔️ 1 vs 1</span>
+            <span class="feat-chip">👥 2 vs 2</span>
+            <span class="feat-chip">🌐 Multijugador Online + QR</span>
+            <span class="feat-chip">📱 Android APK</span>
+          </div>
+        </div>
+
+        <div class="truc-actions">
+          <a href="/truc" class="btn-action btn-truc-play">
+            <span>🌐</span>
+            <span>Jugar Online en el Navegador</span>
+          </a>
+          <a id="btn-download-apk" href="/descargar/truc-valencia.apk" download="truc-valencia.apk" class="btn-action btn-truc-apk">
+            <span>⬇️</span>
+            <span>Descargar App Android (.apk)</span>
+          </a>
+          <div id="apk-meta" class="apk-meta">Archivo listo para Android · Permite «Orígenes desconocidos» al instalar</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- APARTADO 2: JUEGOS ESO (1º ESO Y 2º ESO) -->
+    <section id="section-eso" class="section-block">
+      <div class="eso-panel">
+        <div class="eso-top">
+          <div class="eso-title-group">
+            <h2>🎓 Juegos Educativos ESO</h2>
+            <p>Selecciona el curso para abrir los juegos interactivos en clase o desde casa.</p>
+          </div>
+
+          <div class="course-tabs" role="tablist" aria-label="Filtrar por curso">
+            <button class="course-tab active-all" data-course="all" role="tab">
+              📚 Ambos cursos
+            </button>
+            <button class="course-tab" data-course="1eso" role="tab">
+              📘 1.º ESO <span class="count-pill" id="count-1eso">0</span>
+            </button>
+            <button class="course-tab" data-course="2eso" role="tab">
+              📗 2.º ESO <span class="count-pill" id="count-2eso">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SUBAPARTADO 1º ESO -->
+        <div id="group-1eso" class="course-group">
+          <div class="course-heading">
+            <span class="course-badge badge-1eso">1.º ESO</span>
+            <h3>Primero de ESO</h3>
+          </div>
+          <div id="grid-1eso" class="games-grid"></div>
+        </div>
+
+        <!-- SUBAPARTADO 2º ESO -->
+        <div id="group-2eso" class="course-group">
+          <div class="course-heading">
+            <span class="course-badge badge-2eso">2.º ESO</span>
+            <h3>Segundo de ESO</h3>
+          </div>
+          <div id="grid-2eso" class="games-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="portal-footer">
+      Truc Valencià &amp; Juegos de Aula · Alojado en Render
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // Datos de respaldo por si /api/juegos tarda o falla
+      const FALLBACK_DATA = {
+        apk: {
+          available: true,
+          url: '/descargar/truc-valencia.apk',
+          sizeLabel: '4.6 MB'
+        },
+        courses: {
+          '1eso': [
+            {
+              title: 'Modo Barrio — Día 1',
+              description: 'Aventura interactiva por el barrio con 10 pruebas de cálculo real, gráficos, lógica y ejercicios de recuperación.',
+              icon: '🏘️',
+              tag: 'Cálculo y Lógica',
+              url: '/juegos/1eso/modo_barrio/'
+            }
+          ],
+          '2eso': [
+            {
+              title: '¡Pizarra Arriba! — Álgebra y Monomios',
+              description: 'Juego por equipos para pizarra digital o móvil sobre lenguaje algebraico, monomios, grados y operaciones.',
+              icon: '🧮',
+              tag: 'Álgebra',
+              url: '/juegos/2eso/Juego_Algebra_Monomios_2ESO.html'
+            },
+            {
+              title: '¡Pizarra Arriba! — Proporcionalidad y Porcentajes',
+              description: 'Retos por equipos sobre proporcionalidad directa e inversa, reglas de tres, porcentajes y descuentos.',
+              icon: '📊',
+              tag: 'Proporcionalidad',
+              url: '/juegos/2eso/Juego_Proporcionalidad_Porcentajes_2ESO.html'
+            }
+          ]
+        }
+      };
+
+      const sectionTruc = document.getElementById('section-truc');
+      const sectionEso = document.getElementById('section-eso');
+      const group1 = document.getElementById('group-1eso');
+      const group2 = document.getElementById('group-2eso');
+      const grid1 = document.getElementById('grid-1eso');
+      const grid2 = document.getElementById('grid-2eso');
+      const count1 = document.getElementById('count-1eso');
+      const count2 = document.getElementById('count-2eso');
+      const apkBtn = document.getElementById('btn-download-apk');
+      const apkMeta = document.getElementById('apk-meta');
+
+      // Selector de sección principal (Todo / Truc / Juegos ESO)
+      document.querySelectorAll('.switch-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.switch-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const view = btn.dataset.view;
+          sectionTruc.classList.toggle('hidden', view === 'eso');
+          sectionEso.classList.toggle('hidden', view === 'truc');
+        });
+      });
+
+      // Selector de curso (Ambos / 1º ESO / 2º ESO)
+      const courseTabs = document.querySelectorAll('.course-tab');
+      courseTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          courseTabs.forEach((t) => t.classList.remove('active-all', 'active-1eso', 'active-2eso'));
+          const course = tab.dataset.course;
+          if (course === '1eso') tab.classList.add('active-1eso');
+          else if (course === '2eso') tab.classList.add('active-2eso');
+          else tab.classList.add('active-all');
+
+          group1.classList.toggle('hidden', course === '2eso');
+          group2.classList.toggle('hidden', course === '1eso');
+        });
+      });
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderGames(container, games, courseKey) {
+        if (!games || games.length === 0) {
+          const label = courseKey === '1eso' ? '1.º ESO' : '2.º ESO';
+          container.innerHTML = `<div class="empty-state">Todavía no hay juegos añadidos en <strong>${label}</strong>.<br>Añade cualquier archivo <code>.html</code> en la carpeta <code>juegos/${courseKey}/</code> para que aparezca aquí automáticamente.</div>`;
+          return;
+        }
+
+        const btnClass = courseKey === '1eso' ? 'eso1' : 'eso2';
+        container.innerHTML = games.map((g) => `
+          <article class="game-card">
+            <div>
+              <div class="game-card-top">
+                <div class="game-icon">${escapeHtml(g.icon || '🎮')}</div>
+                <span class="game-tag">${escapeHtml(g.tag || 'Juego HTML')}</span>
+              </div>
+              <h4>${escapeHtml(g.title)}</h4>
+              <p>${escapeHtml(g.description || 'Juego educativo interactivo listo para jugar en el navegador.')}</p>
+            </div>
+            <div class="game-card-actions">
+              <a class="btn-play-game ${btnClass}" href="${encodeURI(g.url)}">▶ Jugar ahora</a>
+              <a class="btn-new-tab" href="${encodeURI(g.url)}" target="_blank" rel="noopener" title="Abrir en pestaña nueva">↗</a>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      function applyCatalog(data) {
+        const apk = data.apk || {};
+        if (apk.available === false) {
+          apkBtn.style.opacity = '0.55';
+          apkBtn.style.pointerEvents = 'none';
+          apkMeta.textContent = 'APK no disponible en el servidor en este momento.';
+        } else {
+          if (apk.url) apkBtn.href = apk.url;
+          const sizeTxt = apk.sizeLabel ? ` (${apk.sizeLabel})` : '';
+          apkMeta.textContent = `truc-valencia.apk${sizeTxt} · Permite «Orígenes desconocidos» al instalar en Android`;
+        }
+
+        const games1 = (data.courses && data.courses['1eso']) || [];
+        const games2 = (data.courses && data.courses['2eso']) || [];
+        count1.textContent = games1.length;
+        count2.textContent = games2.length;
+
+        renderGames(grid1, games1, '1eso');
+        renderGames(grid2, games2, '2eso');
+      }
+
+      // Pintado inicial inmediato + refresco en vivo desde el servidor
+      applyCatalog(FALLBACK_DATA);
+      fetch('/api/juegos', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data && data.courses) applyCatalog(data);
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>

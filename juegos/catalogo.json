@@ -1,0 +1,23 @@
+{
+  "2eso/Juego_Algebra_Monomios_2ESO.html": {
+    "title": "¡Pizarra Arriba! — Álgebra y Monomios",
+    "description": "Juego por equipos para pizarra digital o móvil sobre lenguaje algebraico, monomios, grados y operaciones.",
+    "icon": "🧮",
+    "tag": "Álgebra",
+    "order": 1
+  },
+  "2eso/Juego_Proporcionalidad_Porcentajes_2ESO.html": {
+    "title": "¡Pizarra Arriba! — Proporcionalidad y Porcentajes",
+    "description": "Retos por equipos sobre proporcionalidad directa e inversa, reglas de tres, porcentajes y descuentos.",
+    "icon": "📊",
+    "tag": "Proporcionalidad",
+    "order": 2
+  },
+  "1eso/modo_barrio/index.html": {
+    "title": "Modo Barrio — Día 1",
+    "description": "Aventura interactiva por el barrio con 10 pruebas de cálculo real, gráficos, lógica y ejercicios de recuperación.",
+    "icon": "🏘️",
+    "tag": "Cálculo y Lógica",
+    "order": 1
+  }
+}

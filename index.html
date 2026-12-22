@@ -19,7 +19,7 @@
     if ('caches' in window) {
       caches.keys().then(keys => {
         keys.forEach(key => {
-          if (key !== 'truc-valencia-v30') {
+          if (key !== 'truc-valencia-v31') {
             console.log('Purgant memòria cau antiga:', key);
             caches.delete(key);
           }
@@ -411,6 +411,17 @@
                 <span class="mode-card-desc">¿Te han dado un código de 4 letras? Introdúcelo aquí para jugar.</span>
               </div>
             </button>
+
+            <!-- Volver al Portal Web (solo visible en navegador, oculto en APK Android) -->
+            <a id="btn-back-to-portal" href="/" style="display: block; text-align: center; margin-top: 6px; padding: 10px 14px; border-radius: 10px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: #cbd5e1; text-decoration: none; font-size: 0.85rem; font-weight: 700;">
+              ← Volver al Portal (Juegos ESO y Descarga APK)
+            </a>
+            <script>
+              if (window.location.protocol === 'capacitor:' || window.location.protocol === 'file:') {
+                var backBtn = document.getElementById('btn-back-to-portal');
+                if (backBtn) backBtn.style.display = 'none';
+              }
+            </script>
           </div>
         </div>
       </div>
@@ -698,7 +709,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=30').then(reg => {
+        navigator.serviceWorker.register('sw.js?v=31').then(reg => {
           reg.update();
         }).catch(err => {
           console.warn('SW error:', err);

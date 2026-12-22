@@ -15,6 +15,9 @@ import base64
 import struct
 import threading
 import time
+import re
+import html
+from urllib.parse import urlsplit, parse_qs, quote
 
 # Assegura que la consola no falle amb caràcters UTF-8 a Windows
 if sys.platform.startswith('win'):
@@ -369,6 +372,82 @@ def handle_websocket(sock, client_addr):
         except Exception:
             pass
 
+# --- CATÀLEG DINÀMIC DE JOCS ESO I APK ---
+
+def extract_html_title(filepath):
+    try:
+        with open(filepath, 'r', encoding='utf-8', errors='ignore') as f:
+            head = f.read(4096)
+        m = re.search(r'<title[^>]*>(.*?)</title>', head, re.IGNORECASE | re.DOTALL)
+        if m:
+            title = html.unescape(re.sub(r'\s+', ' ', m.group(1)).strip())
+            if title:
+                return title
+    except Exception:
+        pass
+    base = os.path.splitext(os.path.basename(filepath))[0]
+    return base.replace('_', ' ').replace('-', ' ').strip()
+
+def scan_games_catalog(base_dir):
+    juegos_dir = os.path.join(base_dir, 'juegos')
+    catalog_meta = {}
+    catalog_path = os.path.join(juegos_dir, 'catalogo.json')
+    if os.path.isfile(catalog_path):
+        try:
+            with open(catalog_path, 'r', encoding='utf-8') as f:
+                catalog_meta = json.load(f)
+        except Exception:
+            catalog_meta = {}
+
+    courses = {'1eso': [], '2eso': []}
+    for course in ('1eso', '2eso'):
+        cdir = os.path.join(juegos_dir, course)
+        if not os.path.isdir(cdir):
+            continue
+        entries = sorted(os.listdir(cdir), key=lambda x: x.lower())
+        for name in entries:
+            full = os.path.join(cdir, name)
+            rel_key = None
+            url = None
+            html_file = None
+
+            if os.path.isfile(full) and name.lower().endswith('.html'):
+                rel_key = f"{course}/{name}"
+                url = f"/juegos/{course}/{quote(name)}"
+                html_file = full
+            elif os.path.isdir(full) and os.path.isfile(os.path.join(full, 'index.html')):
+                rel_key = f"{course}/{name}/index.html"
+                url = f"/juegos/{course}/{quote(name)}/"
+                html_file = os.path.join(full, 'index.html')
+
+            if not rel_key or not html_file:
+                continue
+
+            meta = catalog_meta.get(rel_key, {})
+            courses[course].append({
+                "id": rel_key,
+                "title": meta.get("title") or extract_html_title(html_file),
+                "description": meta.get("description", "Juego educativo interactivo listo para jugar en el navegador."),
+                "icon": meta.get("icon", "🎮"),
+                "tag": meta.get("tag", "1.º ESO" if course == "1eso" else "2.º ESO"),
+                "order": meta.get("order", 999),
+                "url": url,
+            })
+        courses[course].sort(key=lambda item: (item.get("order", 999), item["title"].lower()))
+
+    apk_path = os.path.join(base_dir, 'truc-valencia.apk')
+    apk_available = os.path.isfile(apk_path)
+    apk_size = os.path.getsize(apk_path) if apk_available else 0
+    apk_info = {
+        "available": apk_available,
+        "filename": "truc-valencia.apk",
+        "url": "/descargar/truc-valencia.apk",
+        "sizeBytes": apk_size,
+        "sizeLabel": f"{apk_size / (1024 * 1024):.1f} MB" if apk_available else "",
+    }
+    return {"apk": apk_info, "courses": courses}
+
+
 # --- SERVIDOR HTTP INTEGRAT AMB SUPORT WEBSOCKET ---
 
 class UnifiedHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
@@ -380,6 +459,8 @@ class UnifiedHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
     def guess_type(self, path):
+        if path.endswith('.apk'):
+            return 'application/vnd.android.package-archive'
         if path.endswith('.webmanifest') or path.endswith('.json'):
             return 'application/manifest+json'
         if path.endswith('.js'):
@@ -388,9 +469,31 @@ class UnifiedHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             return 'text/css'
         return super().guess_type(path)
 
+    def serve_apk_download(self):
+        apk_path = os.path.join(os.getcwd(), 'truc-valencia.apk')
+        if not os.path.isfile(apk_path):
+            self.send_error(404, "APK no disponible en el servidor")
+            return
+        size = os.path.getsize(apk_path)
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/vnd.android.package-archive')
+        self.send_header('Content-Disposition', 'attachment; filename="truc-valencia.apk"')
+        self.send_header('Content-Length', str(size))
+        self.end_headers()
+        with open(apk_path, 'rb') as f:
+            while True:
+                chunk = f.read(65536)
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+
     def do_GET(self):
+        parsed = urlsplit(self.path)
+        clean_path = parsed.path
+        query_params = parse_qs(parsed.query)
+
         # Endpoint d'informació de xarxa per al codi QR
-        if self.path.startswith('/api/info'):
+        if clean_path == '/api/info':
             local_ip = get_local_ip()
             host_header = self.headers.get('Host')
             proto = self.headers.get('X-Forwarded-Proto', 'https' if host_header and ('.onrender.com' in host_header or '.railway.app' in host_header) else 'http')
@@ -411,6 +514,22 @@ class UnifiedHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(body)
             return
 
+        # Endpoint dinàmic amb el catàleg de jocs ESO i informació de l'APK
+        if clean_path == '/api/juegos':
+            payload = scan_games_catalog(os.getcwd())
+            body = json.dumps(payload, ensure_ascii=False).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        # Descàrrega directa de l'APK Android
+        if clean_path in ('/descargar/truc-valencia.apk', '/truc-valencia.apk'):
+            self.serve_apk_download()
+            return
+
         # Comprovació de connexió WebSocket a /ws
         upgrade = self.headers.get('Upgrade', '').lower()
         if upgrade == 'websocket':
@@ -422,6 +541,29 @@ class UnifiedHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 # Executa la connexió WebSocket directament en este fil de connexió
                 handle_websocket(self.connection, self.client_address)
                 return
+
+        # Ruta /truc/ -> redirigix a /truc per a mantindre rutes relatives netes
+        if clean_path == '/truc/':
+            target = '/truc' + (f'?{parsed.query}' if parsed.query else '')
+            self.send_response(302)
+            self.send_header('Location', target)
+            self.end_headers()
+            return
+
+        # Ruta /truc -> obri el joc del Truc Valencià (index.html)
+        if clean_path == '/truc':
+            self.path = '/index.html' + (f'?{parsed.query}' if parsed.query else '')
+            super().do_GET()
+            return
+
+        # Ruta arrel /: si porta ?join= (codi QR del Truc), entra directe al Truc; si no, mostra el portal
+        if clean_path == '/':
+            if 'join' in query_params:
+                self.path = '/index.html' + (f'?{parsed.query}' if parsed.query else '')
+            elif os.path.isfile(os.path.join(os.getcwd(), 'portal.html')):
+                self.path = '/portal.html'
+            super().do_GET()
+            return
 
         super().do_GET()
 
