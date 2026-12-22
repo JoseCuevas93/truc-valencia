@@ -15,9 +15,7 @@ import base64
 import struct
 import threading
 import time
-import re
-import html
-from urllib.parse import urlsplit, parse_qs, quote
+from urllib.parse import urlsplit, parse_qs
 
 # Assegura que la consola no falle amb caràcters UTF-8 a Windows
 if sys.platform.startswith('win'):
@@ -372,80 +370,19 @@ def handle_websocket(sock, client_addr):
         except Exception:
             pass
 
-# --- CATÀLEG DINÀMIC DE JOCS ESO I APK ---
+# --- INFORMACIÓ DE L'APK ANDROID ---
 
-def extract_html_title(filepath):
-    try:
-        with open(filepath, 'r', encoding='utf-8', errors='ignore') as f:
-            head = f.read(4096)
-        m = re.search(r'<title[^>]*>(.*?)</title>', head, re.IGNORECASE | re.DOTALL)
-        if m:
-            title = html.unescape(re.sub(r'\s+', ' ', m.group(1)).strip())
-            if title:
-                return title
-    except Exception:
-        pass
-    base = os.path.splitext(os.path.basename(filepath))[0]
-    return base.replace('_', ' ').replace('-', ' ').strip()
-
-def scan_games_catalog(base_dir):
-    juegos_dir = os.path.join(base_dir, 'juegos')
-    catalog_meta = {}
-    catalog_path = os.path.join(juegos_dir, 'catalogo.json')
-    if os.path.isfile(catalog_path):
-        try:
-            with open(catalog_path, 'r', encoding='utf-8') as f:
-                catalog_meta = json.load(f)
-        except Exception:
-            catalog_meta = {}
-
-    courses = {'1eso': [], '2eso': []}
-    for course in ('1eso', '2eso'):
-        cdir = os.path.join(juegos_dir, course)
-        if not os.path.isdir(cdir):
-            continue
-        entries = sorted(os.listdir(cdir), key=lambda x: x.lower())
-        for name in entries:
-            full = os.path.join(cdir, name)
-            rel_key = None
-            url = None
-            html_file = None
-
-            if os.path.isfile(full) and name.lower().endswith('.html'):
-                rel_key = f"{course}/{name}"
-                url = f"/juegos/{course}/{quote(name)}"
-                html_file = full
-            elif os.path.isdir(full) and os.path.isfile(os.path.join(full, 'index.html')):
-                rel_key = f"{course}/{name}/index.html"
-                url = f"/juegos/{course}/{quote(name)}/"
-                html_file = os.path.join(full, 'index.html')
-
-            if not rel_key or not html_file:
-                continue
-
-            meta = catalog_meta.get(rel_key, {})
-            courses[course].append({
-                "id": rel_key,
-                "title": meta.get("title") or extract_html_title(html_file),
-                "description": meta.get("description", "Juego educativo interactivo listo para jugar en el navegador."),
-                "icon": meta.get("icon", "🎮"),
-                "tag": meta.get("tag", "1.º ESO" if course == "1eso" else "2.º ESO"),
-                "order": meta.get("order", 999),
-                "url": url,
-            })
-        courses[course].sort(key=lambda item: (item.get("order", 999), item["title"].lower()))
-
+def get_apk_info(base_dir):
     apk_path = os.path.join(base_dir, 'truc-valencia.apk')
     apk_available = os.path.isfile(apk_path)
     apk_size = os.path.getsize(apk_path) if apk_available else 0
-    apk_info = {
+    return {
         "available": apk_available,
         "filename": "truc-valencia.apk",
         "url": "/descargar/truc-valencia.apk",
         "sizeBytes": apk_size,
         "sizeLabel": f"{apk_size / (1024 * 1024):.1f} MB" if apk_available else "",
     }
-    return {"apk": apk_info, "courses": courses}
 
 
 # --- SERVIDOR HTTP INTEGRAT AMB SUPORT WEBSOCKET ---
@@ -514,9 +451,9 @@ class UnifiedHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(body)
             return
 
-        # Endpoint dinàmic amb el catàleg de jocs ESO i informació de l'APK
-        if clean_path == '/api/juegos':
-            payload = scan_games_catalog(os.getcwd())
+        # Endpoint d'informació de l'APK Android
+        if clean_path == '/api/apk':
+            payload = get_apk_info(os.getcwd())
             body = json.dumps(payload, ensure_ascii=False).encode('utf-8')
             self.send_response(200)
             self.send_header('Content-Type', 'application/json; charset=utf-8')
